@@ -17,6 +17,7 @@ html{scroll-behavior:smooth}.os-links{display:flex;gap:8px;flex-wrap:wrap;margin
 <h1>Сравнение JSON</h1><p class="lead">Сравнивает два JSON-документа и находит добавленные, удалённые и изменённые значения.</p><p>Сравнение опирается на структуру: порядок ключей объектов не влияет на результат, элементы массивов сравниваются по индексам. Пути используют JSON Pointer. Целые числа должны быть в диапазоне ±(2⁵³−1).</p>
 <p><a href="https://go.dev/doc/install">Установить Go 1.22+</a> · <code>http://127.0.0.1:8093</code></p>
 <p>Если скачали ZIP, распакуйте архив и выполните <code>go run .</code> из папки <code>portfolio-main/projects/go/go-json-diff</code>.</p>
+<p>В демо перетащите исходный и новый JSON в зоны «До» и «После» или выберите файлы. Формат UTF-8, до 64 КиБ на файл.</p>
 <nav class="os-links" aria-label="Операционная система"><a href="#macos">macOS</a><a href="#windows">Windows</a><a href="#linux">Linux</a></nav>
 <section class="box" id="macos"><h2>macOS</h2><h3>Скачать и запустить</h3><div class="snippet"><div class="snippet-head"><span>Терминал</span></div><pre><code>git clone https://github.com/mainstarkov/portfolio.git
 cd portfolio/projects/go/go-json-diff

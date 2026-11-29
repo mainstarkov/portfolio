@@ -61,17 +61,21 @@ function parseCSV(csv) {
   return rows;
 }
 
-export function redactCSV(csv, columns) {
+export function readCSV(csv) {
   const [header,...rows] = parseCSV(csv);
   if (!header || header.includes('') || new Set(header).size !== header.length) {
     throw new Error('У каждой колонки должен быть уникальный непустой заголовок.');
   }
-  if (!columns.length) throw new Error('Укажите хотя бы одну колонку.');
+  if (rows.some(row=>row.length !== header.length)) throw new Error('Число полей в строках должно совпадать с заголовком.');
+  return {header,rows};
+}
+
+export function redactCSV({header,rows}, columns) {
+  if (!columns.length) throw new Error('Отметьте хотя бы одну колонку.');
   const unknown = columns.find(name=>!header.includes(name));
   if (unknown !== undefined) throw new Error('Колонка не найдена: '+unknown);
   const keep = header.map((name,index)=>columns.includes(name) ? -1 : index).filter(i=>i>=0);
   if (!keep.length) throw new Error('Оставьте хотя бы одну колонку.');
-  if (rows.some(row=>row.length !== header.length)) throw new Error('Число полей в строках должно совпадать с заголовком.');
   const serialize = value => /[",\r\n]|^\s/.test(value) || value === '\\.' ? '"'+value.replaceAll('"','""')+'"' : value;
   return [header,...rows].map(row => {
     if (keep.length === 1 && row[keep[0]] === '') return '""';

@@ -1,5 +1,5 @@
 import {entries} from './demo.js';
-import {compareJSON,redactCSV} from './data-tools.js';
+import {compareJSON,readCSV,redactCSV} from './data-tools.js';
 
 const tools = {
   'go-json-diff': ['Сравнение JSON','Вставьте два JSON-документа, чтобы увидеть добавленные, удалённые и изменённые значения. Ввод обрабатывается на устройстве.','../go-json-diff/'],
@@ -440,6 +440,48 @@ function retrySchedule(form) {
   status.textContent = '';
 }
 
+function connectFileInput(input, receive) {
+  const drop = input.closest('.file-drop');
+  const feedback = drop.querySelector('small');
+  let revision = 0;
+  async function open(files) {
+    const current = ++revision;
+    feedback.textContent = '';
+    try {
+      if (files.length !== 1) throw new Error('Выберите один файл для этого поля.');
+      const file = files[0];
+      if (file.size > 64 * 1024) throw new Error('Размер файла должен быть не больше 64 КиБ.');
+      const bytes = await file.arrayBuffer();
+      if (current !== revision) return;
+      let text;
+      try { text = new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+      catch { throw new Error('Сохраните файл в кодировке UTF-8.'); }
+      if (!text.trim()) throw new Error('Файл пуст.');
+      receive(text);
+      feedback.textContent = file.name;
+    } catch (error) {
+      if (current === revision) feedback.textContent = error.message;
+    }
+  }
+  input.onchange = () => {
+    if (input.files.length) void open(input.files);
+    input.value = '';
+  };
+  drop.ondragover = event => {
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    drop.classList.add('is-over');
+  };
+  drop.ondragleave = event => {
+    if (!drop.contains(event.relatedTarget)) drop.classList.remove('is-over');
+  };
+  drop.ondrop = event => {
+    event.preventDefault();
+    drop.classList.remove('is-over');
+    if (event.dataTransfer.files.length) void open(event.dataTransfer.files);
+  };
+}
+
 function jsonDiff(form) {
   const list = panel.querySelector('#diff-rows');
   function render() {
@@ -459,6 +501,12 @@ function jsonDiff(form) {
       status.textContent = error instanceof SyntaxError ? 'Проверьте синтаксис обоих JSON-документов.' : error.message;
     }
   }
+  for (const side of ['before','after']) {
+    connectFileInput(form.elements[side+'File'],text => {
+      form.elements[side].value = text;
+      render();
+    });
+  }
   form.onsubmit = event => { event.preventDefault(); render(); };
   render();
 }
@@ -466,14 +514,46 @@ function jsonDiff(form) {
 function csvRedact(form) {
   const output = panel.querySelector('#redact-output');
   const download = panel.querySelector('#redact-download');
-  let downloadUrl;
-  function render() {
+  const columnList = panel.querySelector('#csv-columns');
+  const submit = form.querySelector('button[type=submit],button');
+  let downloadUrl, table;
+
+  function clearOutput() {
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    downloadUrl = undefined;
     download.hidden = true;
+    download.removeAttribute('href');
     output.value = '';
+  }
+
+  function showColumns(selected = []) {
+    clearOutput();
+    columnList.replaceChildren();
+    submit.disabled = true;
+    table = undefined;
     try {
-      const columns = form.elements.columns.value.split(/\r?\n/).filter(Boolean);
-      const csv = redactCSV(form.elements.csv.value,columns);
+      table = readCSV(form.elements.csv.value);
+      for (const name of table.header) {
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.name = 'columns';
+        checkbox.value = name;
+        checkbox.checked = selected.includes(name);
+        label.append(checkbox,element('span',name));
+        columnList.append(label);
+      }
+      submit.disabled = false;
+      status.textContent = 'Отметьте колонки, которые хотите убрать.';
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  }
+
+  function render() {
+    clearOutput();
+    try {
+      const csv = redactCSV(table,new FormData(form).getAll('columns'));
       output.value = csv;
       downloadUrl = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
       download.href = downloadUrl;
@@ -483,7 +563,18 @@ function csvRedact(form) {
       status.textContent = error.message;
     }
   }
+
+  connectFileInput(form.elements.csvFile,text => {
+    form.elements.csv.value = text;
+    showColumns();
+  });
+  form.elements.csv.addEventListener('input',()=>showColumns(new FormData(form).getAll('columns')));
+  columnList.addEventListener('change', () => {
+    clearOutput();
+    status.textContent = 'Нажмите «Удалить колонки», чтобы обновить результат.';
+  });
   form.onsubmit = event => { event.preventDefault(); render(); };
+  showColumns(['email']);
   render();
 }
 

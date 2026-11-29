@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Интерактивное демо · Portfolio</title>
 <link rel="stylesheet" href="weather.css">
-<link rel="stylesheet" href="tools.css?v=data-tools-1">
-<script type="module" src="tools.js?v=data-tools-1"></script>
+<link rel="stylesheet" href="tools.css?v=data-files-1">
+<script type="module" src="tools.js?v=data-files-1"></script>
 </head>
 <body>
 <main>
@@ -20,8 +20,16 @@
 <template id="go-json-diff">
 <form>
  <div class="fields data-fields">
-  <label>До <textarea name="before" rows="7" required spellcheck="false" maxlength="64000">{"name":"Ada","roles":["reader"],"enabled":true}</textarea></label>
-  <label>После <textarea name="after" rows="7" required spellcheck="false" maxlength="64000">{"name":"Ada","roles":["reader","editor"],"enabled":false}</textarea></label>
+  <div>
+   <label for="json-before">До</label>
+   <label class="file-drop"><span>Перетащите исходный JSON или выберите файл</span><input type="file" name="beforeFile" accept=".json,application/json" aria-label="Исходный JSON-файл"><small role="status"></small></label>
+   <textarea id="json-before" name="before" rows="7" required spellcheck="false" maxlength="65536">{"name":"Ada","roles":["reader"],"enabled":true}</textarea>
+  </div>
+  <div>
+   <label for="json-after">После</label>
+   <label class="file-drop"><span>Перетащите новый JSON или выберите файл</span><input type="file" name="afterFile" accept=".json,application/json" aria-label="Новый JSON-файл"><small role="status"></small></label>
+   <textarea id="json-after" name="after" rows="7" required spellcheck="false" maxlength="65536">{"name":"Ada","roles":["reader","editor"],"enabled":false}</textarea>
+  </div>
  </div>
  <div class="actions"><button>Сравнить JSON</button></div>
 </form>
@@ -30,10 +38,11 @@
 
 <template id="go-csv-redact">
 <form>
- <label>Исходный CSV<textarea name="csv" rows="6" required spellcheck="false" maxlength="64000">name,email,city
+ <label class="file-drop"><span>Перетащите таблицу CSV или выберите файл</span><input type="file" name="csvFile" accept=".csv,text/csv" aria-label="Файл CSV"><small role="status"></small></label>
+ <label>Исходный CSV<textarea name="csv" rows="6" required spellcheck="false" maxlength="65536">name,email,city
 Ada,ada@example.org,London
 Grace,grace@example.org,"New York, NY"</textarea></label>
- <label>Колонки для удаления, по одной на строку<textarea name="columns" rows="2" required spellcheck="false" maxlength="1000">email</textarea></label>
+ <fieldset class="csv-columns"><legend>Какие колонки удалить</legend><div id="csv-columns"></div></fieldset>
  <div class="actions"><button>Удалить колонки</button></div>
 </form>
 <section class="result"><h2>Готовый CSV</h2><label for="redact-output">Результат</label><textarea id="redact-output" rows="6" readonly spellcheck="false"></textarea><a id="redact-download" download="clean.csv" hidden>Скачать CSV ↓</a></section>

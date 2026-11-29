@@ -68,3 +68,11 @@
 .data-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
 .data-rows li{align-items:start;display:grid;grid-template-columns:minmax(0,1fr)}
 .data-rows code{white-space:pre-wrap;overflow-wrap:anywhere}
+.file-drop{display:grid;gap:6px;margin:5px 0 12px!important;padding:10px;border:1px dashed #7899ad;border-radius:10px;background:#edf5fa;overflow-wrap:anywhere}
+.file-drop.is-over,.file-drop:focus-within{border-color:#135783;background:#d9edf9}
+.file-drop span,.file-drop small{font-size:.85rem}
+.file-drop small:empty{display:none}
+#panel .file-drop input{font-size:.85rem;padding:4px;border:0}
+.csv-columns{padding:9px 12px;border:1px solid #c0d6e4;border-radius:10px;min-width:0}
+#csv-columns{display:flex;flex-wrap:wrap;gap:8px}
+#csv-columns label{display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:7px;background:#edf5fa;overflow-wrap:anywhere;font-weight:500}
