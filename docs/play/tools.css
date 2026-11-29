@@ -92,3 +92,6 @@
 #redact-download:not([hidden]){display:inline-block;margin-top:12px;font-weight:700}
 #redact-raw{margin-top:10px}
 @media(max-width:460px){.table-view :is(th,td){padding:6px}.diff-table{font-size:.8rem}}
+
+.data-rows li{display:grid;grid-template-columns:minmax(0,1fr)}
+.data-rows code{overflow-wrap:anywhere}

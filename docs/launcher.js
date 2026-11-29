@@ -19,7 +19,8 @@ const goPorts = new Map([
   ['go-expiring-links',8081],['go-job-queue',8083],['go-event-inbox',8084],
   ['go-room-booking',8085],['go-stock-counter',8086],['go-choice-poll',8087],
   ['go-slot-merge',8088],['go-csv-audit',8089],['go-delivery-quote',8091],
-  ['go-retry-schedule',8092],['go-json-diff',8093],['go-csv-redact',8094]
+  ['go-retry-schedule',8092],['go-json-diff',8093],['go-csv-redact',8094],
+  ['go-list-reconcile',8095],['go-link-cleaner',8096]
 ]);
 const projectParam = new URLSearchParams(location.search).get('project');
 const platform = navigator.userAgentData?.platform || navigator.platform;

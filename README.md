@@ -37,6 +37,8 @@ API на Go, Telegram-боты и небольшие инструменты на
 | [Расписание повторов](projects/go/go-retry-schedule) | Строит расписание повторных попыток с удвоением паузы и заданным пределом. | `http://127.0.0.1:8092` | [Инструкция](https://mainstarkov.github.io/portfolio/go-retry-schedule/) · [Демо](https://mainstarkov.github.io/portfolio/play/?project=go-retry-schedule) |
 | [Сравнение JSON](projects/go/go-json-diff) | Сравнивает два JSON-документа и находит добавленные, удалённые и изменённые значения. | `http://127.0.0.1:8093` | [Инструкция](https://mainstarkov.github.io/portfolio/go-json-diff/) · [Демо](https://mainstarkov.github.io/portfolio/play/?project=go-json-diff) |
 | [Удаление колонок CSV](projects/go/go-csv-redact) | Удаляет выбранные столбцы перед передачей или публикацией CSV. | `http://127.0.0.1:8094` | [Инструкция](https://mainstarkov.github.io/portfolio/go-csv-redact/) · [Демо](https://mainstarkov.github.io/portfolio/play/?project=go-csv-redact) |
+| [Сверка списков](projects/go/go-list-reconcile) | Сравнивает две выгрузки идентификаторов и показывает пропавшие, добавленные и совпавшие записи. | `http://127.0.0.1:8095` | [Инструкция](https://mainstarkov.github.io/portfolio/go-list-reconcile/) · [Демо](https://mainstarkov.github.io/portfolio/play/?project=go-list-reconcile) |
+| [Очистка ссылок](projects/go/go-link-cleaner) | Удаляет UTM и известные рекламные метки из списка HTTP(S)-ссылок. | `http://127.0.0.1:8096` | [Инструкция](https://mainstarkov.github.io/portfolio/go-link-cleaner/) · [Демо](https://mainstarkov.github.io/portfolio/play/?project=go-link-cleaner) |
 
 Для запуска сервиса перейдите в его папку и выполните `go run .` (Go 1.22+). Примеры `curl` находятся в README каждого сервиса.
 

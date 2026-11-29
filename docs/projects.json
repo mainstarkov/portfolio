@@ -1,5 +1,33 @@
 [
   {
+    "name": "go-list-reconcile",
+    "title": "Сверка списков",
+    "description": "Сравнивает две выгрузки идентификаторов и показывает пропавшие, добавленные и совпавшие записи.",
+    "stack": "Go / Бэкенд",
+    "filters": [
+      "go",
+      "backend"
+    ],
+    "code": "https://github.com/mainstarkov/portfolio/tree/main/projects/go/go-list-reconcile",
+    "demo": "go-list-reconcile/",
+    "play": "https://mainstarkov.github.io/portfolio/play/?project=go-list-reconcile",
+    "live": false
+  },
+  {
+    "name": "go-link-cleaner",
+    "title": "Очистка ссылок",
+    "description": "Удаляет UTM и известные рекламные метки из списка HTTP(S)-ссылок.",
+    "stack": "Go / Бэкенд",
+    "filters": [
+      "go",
+      "backend"
+    ],
+    "code": "https://github.com/mainstarkov/portfolio/tree/main/projects/go/go-link-cleaner",
+    "demo": "go-link-cleaner/",
+    "play": "https://mainstarkov.github.io/portfolio/play/?project=go-link-cleaner",
+    "live": false
+  },
+  {
     "name": "go-json-diff",
     "title": "Сравнение JSON",
     "description": "Сравнивает два JSON-документа и находит добавленные, удалённые и изменённые значения.",

@@ -2,6 +2,8 @@ import {entries} from './demo.js';
 import {compareJSON,readCSV,redactCSV,serializeCSV} from './data-tools.js?v=preview-1';
 
 const tools = {
+  'go-list-reconcile': ['Сверка списков','Сравните две выгрузки ID, артикулов или других значений. Одна запись на строку.','../go-list-reconcile/'],
+  'go-link-cleaner': ['Очистка ссылок','Удалите из ссылок UTM и известные рекламные метки перед отправкой. Ссылки обрабатываются локально и не открываются.','../go-link-cleaner/'],
   'go-json-diff': ['Сравнение JSON','Вставьте два JSON-документа, чтобы увидеть добавленные, удалённые и изменённые значения. Ввод обрабатывается на устройстве.','../go-json-diff/'],
   'go-csv-redact': ['Удаление колонок CSV','Уберите лишние колонки перед передачей таблицы. Данные обрабатываются на устройстве.','../go-csv-redact/'],
   'go-delivery-quote': ['Калькулятор доставки','Сравните учебные тарифы по городу, в регион и в удалённую зону. Стоимость зависит от веса посылки.','../go-delivery-quote/'],
@@ -607,7 +609,86 @@ function csvRedact(form) {
   showColumns(['email']);
 }
 
+function lineValues(text) {
+  return text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+}
+
+function listReconcile(form) {
+  const output = panel.querySelector('#reconcile-results');
+  function render() {
+    const before = new Set(lineValues(form.elements.before.value));
+    const after = new Set(lineValues(form.elements.after.value));
+    const columns = [
+      ['Пропали',[...before].filter(value=>!after.has(value))],
+      ['Добавились',[...after].filter(value=>!before.has(value))],
+      ['Остались',[...before].filter(value=>after.has(value))]
+    ];
+    output.replaceChildren(...columns.map(([name,values]) => {
+      const section = document.createElement('section');
+      const list = document.createElement('ul');
+      list.className = 'rows';
+      list.append(...values.slice(0,100).map(value=>element('li',value)));
+      section.append(element('h3',name+' · '+values.length),list);
+      if (values.length>100) section.append(element('p','Показаны первые 100 записей.'));
+      return section;
+    }));
+  }
+  form.onsubmit = event=>{event.preventDefault();render();};
+  render();
+}
+
+const tracker = /^(?:utm_.*|fbclid|gclid|dclid|msclkid|yclid|gbraid|wbraid|mc_cid|mc_eid|igshid)$/i;
+const signature = /^(?:sig|signature|token|x-amz-signature|x-goog-signature)$/i;
+function cleanLink(line) {
+  let url;
+  try { url = new URL(line); } catch { return [null,'Некорректный адрес']; }
+  if (!/^https?:\/\//i.test(line) || !url.hostname || url.username || url.password || /[ \t\\]/.test(line)) {
+    return [null,'Нужен HTTP(S)-адрес без логина и пароля'];
+  }
+  const hashAt = line.indexOf('#');
+  const base = hashAt<0 ? line : line.slice(0,hashAt);
+  const queryAt = base.indexOf('?');
+  if (queryAt<0) return [line,'Метки не найдены'];
+  const parts = base.slice(queryAt+1).split('&');
+  const keys = parts.map(part=>{
+    try { return decodeURIComponent(part.split('=',1)[0].replaceAll('+',' ')); } catch { return ''; }
+  });
+  if (keys.some(key=>signature.test(key))) return [line,'Оставлена без изменений · токен или подпись'];
+  const kept = parts.filter((_,index)=>!tracker.test(keys[index]));
+  const count = parts.length-kept.length;
+  if (!count) return [line,'Метки не найдены'];
+  const query = kept.join('&');
+  return [base.slice(0,queryAt)+(query?'?'+query:'')+(hashAt<0?'':line.slice(hashAt)),'Удалено меток: '+count];
+}
+
+function linkCleaner(form) {
+  const output = panel.querySelector('#clean-results');
+  const copy = panel.querySelector('#copy-clean');
+  let cleaned = [];
+  function render() {
+    cleaned = [];
+    const lines = lineValues(form.elements.links.value);
+    const rows = lines.map(line=>{
+      const row = document.createElement('li');
+      const [value,label] = cleanLink(line);
+      if (value) cleaned.push(value);
+      row.append(element('strong',label),element('code',value ?? line));
+      return row;
+    });
+    output.replaceChildren(...rows.slice(0,100));
+    copy.disabled = !cleaned.length;
+    status.textContent = rows.length>100 ? 'Показаны первые 100 ссылок. Копируется весь результат.' : '';
+  }
+  form.onsubmit = event=>{event.preventDefault();render();};
+  copy.onclick = async ()=>{
+    try { await navigator.clipboard.writeText(cleaned.join('\n')); status.textContent = 'Ссылки скопированы.'; }
+    catch { status.textContent = 'Не удалось скопировать. Выделите нужные ссылки в списке.'; }
+  };
+  render();
+}
+
 const screens = {
+  'go-list-reconcile': listReconcile, 'go-link-cleaner': linkCleaner,
   'go-json-diff': jsonDiff, 'go-csv-redact': csvRedact,
   'go-delivery-quote': deliveryQuote, 'go-retry-schedule': retrySchedule,
   'go-room-booking': roomBooking, 'go-choice-poll': choicePoll,

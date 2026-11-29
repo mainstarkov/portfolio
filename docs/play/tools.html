@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Интерактивное демо · Portfolio</title>
 <link rel="stylesheet" href="weather.css">
-<link rel="stylesheet" href="tools.css?v=data-preview-1">
-<script type="module" src="tools.js?v=data-preview-2"></script>
+<link rel="stylesheet" href="tools.css?v=work-tools-1">
+<script type="module" src="tools.js?v=work-tools-1"></script>
 </head>
 <body>
 <main>
@@ -16,6 +16,29 @@
 <div id="panel"></div>
 <p id="status" role="status"></p>
 </main>
+
+<template id="go-list-reconcile">
+<form>
+ <div class="fields data-fields">
+  <label>Было<textarea name="before" rows="6" maxlength="64000">INV-102
+INV-103
+INV-104</textarea></label>
+  <label>Стало<textarea name="after" rows="6" maxlength="64000">INV-103
+INV-104
+INV-105</textarea></label>
+ </div><button>Сверить списки</button>
+</form>
+<section class="result"><h2>Результат сверки</h2><div id="reconcile-results" class="fields data-fields"></div></section>
+</template>
+
+<template id="go-link-cleaner">
+<form>
+ <label>Ссылки, по одной на строку<textarea name="links" rows="6" maxlength="64000">https://example.org/docs?id=41&amp;utm_source=newsletter#intro
+https://example.org/export?token=demo&amp;utm_source=share</textarea></label>
+ <button>Очистить ссылки</button>
+</form>
+<section class="result"><h2>Результат</h2><ul id="clean-results" class="rows data-rows"></ul><button type="button" id="copy-clean">Скопировать ссылки</button></section>
+</template>
 
 <template id="go-json-diff">
 <form>
