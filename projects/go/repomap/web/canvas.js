@@ -210,5 +210,8 @@ function installDiagramCanvas(section, viewport, content) {
  new ResizeObserver(refresh).observe(viewport);
  new MutationObserver(refresh).observe(content, {childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
  viewport.addEventListener("scroll",() => refresh(false),{passive:true});
- return {fit,reset,refresh};
+ function ensureReadable() {
+  if (scale < .65) setZoom(.65);
+ }
+ return {fit,reset,refresh,ensureReadable};
 }

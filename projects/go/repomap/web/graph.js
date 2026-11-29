@@ -34,6 +34,14 @@ function createRepoGraph() {
    <span id="diagram-check-status" role="status"></span>
    <button type="button" id="diagram-top">↑ К началу схемы</button>
   </div>
+  <div class="diagram-find" role="search" aria-label="Поиск по схеме">
+   <form id="diagram-find-form">
+    <label for="diagram-find">Поиск по схеме</label>
+    <div><input id="diagram-find" type="search" placeholder="Например, /start или Моя комната" autocomplete="off"><button type="submit">Перейти</button></div>
+   </form>
+   <p id="diagram-find-status" role="status"></p>
+   <ul id="diagram-find-results" aria-label="Найденные узлы" hidden></ul>
+  </div>
   <div class="diagram-workspace">
    <div class="diagram-scroll" tabindex="0" aria-label="Прокручиваемая схема">
     <div class="diagram-stage"><div id="diagram-content"></div></div>
@@ -174,11 +182,94 @@ function createRepoGraph() {
  });
  function showInViewport(element, center) {
   const top = viewport.scrollTop + element.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
-  const left = layout.value === "horizontal"
+  const left = center || layout.value === "horizontal"
    ? viewport.scrollLeft + element.getBoundingClientRect().left - viewport.getBoundingClientRect().left - 12
    : 0;
   viewport.scrollTo({top:top - (center ? viewport.clientHeight / 3 : 12),left});
  }
+ const findForm = section.querySelector("#diagram-find-form");
+ const findInput = section.querySelector("#diagram-find");
+ const findStatus = section.querySelector("#diagram-find-status");
+ const findResults = section.querySelector("#diagram-find-results");
+ let hits = [];
+ let position = 0;
+ const normalize = value => value.toLocaleLowerCase("ru").replaceAll("ё","е").trim();
+ const captions = {button:"Кнопка",group:"Раздел",condition:"Условие",branch:"Ветка",action:"Обработчик",page:"Страница"};
+ const cardText = card => card.querySelector(".diagram-text,.diagram-toggle")?.textContent || "";
+ function refreshMatches() {
+  const query = normalize(findInput.value);
+  hits = [];
+  position = 0;
+  if (query) {
+   for (const card of content.querySelectorAll(".diagram-card")) {
+    if (card.closest("[hidden]")) continue;
+    const name = cardText(card);
+    const reference = card.dataset.search || card.querySelector(".diagram-source")?.textContent || "";
+    if (normalize(name+" "+reference).includes(query)) {
+     const label = captions[card.dataset.type] || (name.startsWith("/") ? "Команда" : "Узел");
+     hits.push({name,label,reference,card});
+    }
+   }
+   if (mode === "overview") {
+    data.flows.forEach((flow,index) => {
+     const reference = `${flow.File}:${flow.Line}`;
+     if (normalize(flow.Name+" "+reference).includes(query)) {
+      hits.push({name:flow.Name,label:"Функция",reference,index});
+     }
+    });
+   }
+   hits.sort((a,b)=>Number(normalize(b.name)===query)-Number(normalize(a.name)===query));
+  }
+  drawMatches();
+ }
+ function drawMatches() {
+  findResults.hidden = !hits.length;
+  findResults.replaceChildren(...hits.slice(0,12).map(({name,label,reference}, index) => {
+   const item = el("li");
+   const button = el("button");
+   button.type = "button";
+   button.append(el("strong",name),el("span",label+(reference ? " · "+reference : "")));
+   if (index === position) button.setAttribute("aria-current","true");
+   button.onclick = () => goToMatch(index);
+   item.append(button);
+   return item;
+  }));
+  findStatus.textContent = findInput.value.trim()
+   ? hits.length ? `Найдено: ${hits.length}${hits.length > 12 ? " · показаны первые 12" : ""}.` : "Совпадений в текущем виде нет."
+   : "";
+ }
+ function goToMatch(index) {
+  const hit = hits[index];
+  if (!hit) return;
+  if (hit.index !== undefined) {
+   showConditions(hit.index);
+   return;
+  }
+  const focusResult = findResults.contains(document.activeElement);
+  position = index;
+  for (const card of content.querySelectorAll(".diagram-highlight")) card.classList.remove("diagram-highlight");
+  hit.card.classList.add("diagram-highlight");
+  canvas.ensureReadable();
+  showInViewport(hit.card,true);
+  drawMatches();
+  if (focusResult) findResults.children[index]?.firstElementChild.focus({preventScroll:true});
+  findStatus.textContent = `На схеме: ${hit.name} · ${index+1} из ${Math.min(hits.length,12)}.`;
+ }
+ findForm.addEventListener("submit", event => { event.preventDefault(); goToMatch(position); });
+ findInput.addEventListener("input",refreshMatches);
+ findInput.addEventListener("keydown",event => {
+  if (event.key === "Escape" && findInput.value) {
+   findInput.value = "";
+   refreshMatches();
+   return;
+  }
+  if (!["ArrowDown","ArrowUp"].includes(event.key) || !hits.length) return;
+  event.preventDefault();
+  const limit = Math.min(hits.length,12);
+  position = (position + (event.key === "ArrowDown" ? 1 : limit-1)) % limit;
+  drawMatches();
+  findResults.children[position]?.scrollIntoView({block:"nearest"});
+ });
  const modes = [...section.querySelectorAll("[data-diagram]")];
  const fullscreen = section.querySelector("#diagram-full");
  fullscreen.hidden = !document.fullscreenEnabled;
@@ -291,6 +382,7 @@ function createRepoGraph() {
    children.hidden = !opening;
    disclosure.setAttribute("aria-expanded", String(opening));
    updateDisclosures();
+   if (findInput.value.trim() && !batchRun) refreshMatches();
   });
   card.addEventListener("click", event => {
    if (!event.target.closest("button,a")) disclosure.click();
@@ -305,7 +397,9 @@ function createRepoGraph() {
   return item;
  }
  function expandableButton(edge) {
-  return expandableNode(edge.From, "button", source(edge), () => [callbackTree(edge)]);
+  const item = expandableNode(edge.From, "button", source(edge), () => [callbackTree(edge)]);
+  item.firstElementChild.dataset.search = `${edge.To} ${edge.File}:${edge.Line}`;
+  return item;
  }
  function group(label, children, layout = "") {
   if (!children.length) return [];
@@ -522,6 +616,7 @@ function createRepoGraph() {
   checkAll.hidden = !data.website || conditions;
   if (!checkAll.hidden) reportBatch("");
   content.replaceChildren(tree.childElementCount ? tree : el("p", conditions ? "В поддерживаемых исходниках условия не найдены." : "Связей для схемы не найдено."));
+  refreshMatches();
   const groups = conditions ? [] : [...tree.querySelectorAll('.diagram-card[data-type="group"]')];
   jump.replaceChildren(new Option("Выбрать раздел", ""), ...groups.map((group,index) => {
    group.dataset.groupIndex = String(index);
@@ -549,6 +644,7 @@ function createRepoGraph() {
  return (repo, ref, edges, flows, callbacks, website) => {
   const priority = flow => /callback|handle|dispatch|route|message|process/i.test(flow.Name) ? 0 : 1;
   flows.sort((a,b) => priority(a) - priority(b) || Number(!/callback/i.test(a.Name)) - Number(!/callback/i.test(b.Name)) || a.File.localeCompare(b.File) || a.Line - b.Line);
+  findInput.value = "";
   data = {repo, ref, edges, flows, callbacks, website};
   handler.replaceChildren(...flows.map((flow,index) => new Option(`${flow.Name} · ${flow.File}:${flow.Line}`, String(index))));
   mode = "overview";
