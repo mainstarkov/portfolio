@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Скачать и запустить проект · mainstarkov</title>
 <link rel="stylesheet" href="site.css?v=winter-2">
-<link rel="stylesheet" href="launcher.css?v=checks-1">
-<script src="launcher.js?v=checks-1" type="module"></script>
+<link rel="stylesheet" href="launcher.css?v=probe-1">
+<script src="launcher.js?v=probe-1" type="module"></script>
 </head>
 <body class="launch-page">
 <main class="shell launch">
@@ -47,7 +47,11 @@
     <div><strong id="verification-shell"></strong><button type="button" id="copy-check" class="button">Копировать проверку</button></div>
     <pre><code id="verification-command"></code></pre>
    </div>
-   <a id="launch-health" hidden>Открыть после запуска ↗</a>
+   <div class="actions launch-probe" id="launch-probe" hidden>
+    <button type="button" id="probe-launch" class="button">Проверить запуск</button>
+    <a id="launch-health">Открыть адрес ↗</a>
+   </div>
+   <p id="probe-status" role="status"></p>
    <p id="verification-copy-status" role="status"></p>
   </section>
  </article>

@@ -25,3 +25,11 @@
 #verification-expected,#verification-copy-status{font-size:.9rem;color:var(--muted)}
 #verification-expected{margin:5px 0 12px}
 #verification-copy-status:empty{display:none}
+.launch-probe{margin-top:12px}
+.launch-probe #launch-health{margin:0}
+#probe-launch:disabled{opacity:.7;cursor:wait}
+#probe-status{padding:9px 12px;border-radius:8px;background:var(--bg);margin:10px 0 0;line-height:1.45}
+#probe-status:empty{display:none}
+#probe-status[data-tone=success]{color:#bdebdc}
+#probe-status[data-tone=partial]{color:#cce2ff}
+#probe-status[data-tone=error]{color:#ffccb9}

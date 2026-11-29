@@ -49,6 +49,7 @@ export function projectCheck(name, os, recipe, goPort) {
     const url = recipe.url;
     return {label:windows ? 'PowerShell · второе окно' : 'Терминал · второе окно',
       text:windows ? `Invoke-RestMethod '${url}'` : `curl -fsS '${url}'`,url,
+      health:goPort ? 'text' : 'json',
       expected:goPort ? 'Ожидаемый ответ сервера: ok.' : browserChecks[name]};
   }
   const url = recipe?.url || (name === 'veil-browser' ? 'http://localhost:3000/' : null);

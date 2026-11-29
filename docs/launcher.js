@@ -1,5 +1,5 @@
 import {launchRecipe} from "./launcher-recipes.js?v=checks-1";
-import {projectCheck} from "./launcher-checks.js";
+import {projectCheck} from "./launcher-checks.js?v=probe-1";
 
 const finder = document.querySelector('#launch-search');
 const picker = document.querySelector('#launch-project');
@@ -7,6 +7,10 @@ const detail = document.querySelector('#launch-detail');
 const status = document.querySelector('#launch-status');
 const copyStatus = document.querySelector('#launch-copy-status');
 const command = document.querySelector('#launch-command');
+const probe = document.querySelector('#launch-probe');
+const probeButton = document.querySelector('#probe-launch');
+const probeStatus = document.querySelector('#probe-status');
+let activeCheck, probeRequest;
 const osButtons = [...document.querySelectorAll('[data-os]')];
 const goPorts = new Map([
   ['go-expiring-links',8081],['go-job-queue',8083],['go-event-inbox',8084],
@@ -49,7 +53,7 @@ function selectedProject() {
 function renderProject() {
   const project = selectedProject();
   detail.hidden = !project;
-  if (!project) return;
+  if (!project) { renderVerification(null); return; }
   const repo = project.repository;
   const windows = os === 'windows';
   const port = goPorts.get(project.name);
@@ -76,6 +80,12 @@ function renderProject() {
 }
 
 function renderVerification(check) {
+  probeRequest?.abort();
+  probeRequest = undefined;
+  activeCheck = check?.url ? check : null;
+  probe.hidden = !activeCheck;
+  probeButton.disabled = false;
+  probeStatus.textContent = '';
   document.querySelector('#launch-verification').hidden = !check;
   if (!check) return;
   document.querySelector('#verification-expected').textContent = check.expected;
@@ -83,9 +93,62 @@ function renderVerification(check) {
   document.querySelector('#verification-command').textContent = check.text;
   document.querySelector('#verification-copy-status').textContent = '';
   const address = document.querySelector('#launch-health');
-  address.hidden = !check.url;
   if (check.url) address.href = check.url;
+  else address.removeAttribute('href');
 }
+
+function reportProbe(text,tone) {
+  probeStatus.textContent = text;
+  probeStatus.dataset.tone = tone;
+}
+
+async function readProbe(check, signal) {
+  const address = new URL(check.url);
+  if (address.protocol !== 'http:' || !['127.0.0.1','localhost'].includes(address.hostname) ||
+      address.username || address.password) throw new Error('Unsupported address');
+  const options = {
+    signal,cache:'no-store',credentials:'omit',
+    referrerPolicy:'no-referrer',targetAddressSpace:'loopback'
+  };
+  let response;
+  try {
+    response = await fetch(address,{...options,mode:'cors',redirect:'error'});
+  } catch (error) {
+    if (signal.aborted || !(error instanceof TypeError)) throw error;
+    response = await fetch(address,{...options,mode:'no-cors'});
+  }
+  if (response.type === 'opaque') {
+    return ['Локальный сервер ответил. Чтобы убедиться, что это нужный проект, откройте адрес.','partial'];
+  }
+  if (!response.ok) return [`Сервер ответил с ошибкой HTTP ${response.status}.`,'error'];
+  const healthy = check.health === 'text' ? (await response.text()).trim() === 'ok'
+    : check.health === 'json' ? (await response.json().catch(()=>null))?.status === 'ok' : true;
+  return healthy ? ['Сервер запущен и отвечает.','success']
+    : ['Сервер ответил, но результат проверки отличается от ожидаемого.','error'];
+}
+
+probeButton.onclick = async () => {
+  if (!activeCheck || probeRequest) return;
+  const request = new AbortController();
+  probeRequest = request;
+  probeButton.disabled = true;
+  reportProbe('Проверяю локальный сервер…','pending');
+  try {
+    const signal = AbortSignal.any([request.signal,AbortSignal.timeout(15000)]);
+    const result = await readProbe(activeCheck,signal);
+    if (probeRequest === request) reportProbe(...result);
+  } catch {
+    if (probeRequest === request) {
+      reportProbe('Нет ответа. Убедитесь, что сервер запущен, и разрешите доступ к локальному серверу, если браузер запросит его. Можно проверить через «Открыть адрес».','error');
+    }
+  } finally {
+    if (probeRequest === request) {
+      probeRequest = undefined;
+      probeButton.disabled = false;
+    }
+  }
+};
+window.addEventListener('pagehide',()=>probeRequest?.abort());
 
 function filterProjects(preferred) {
   const term = finder.value.trim().toLocaleLowerCase('ru');
