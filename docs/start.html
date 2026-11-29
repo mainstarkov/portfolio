@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Скачать и запустить проект · mainstarkov</title>
 <link rel="stylesheet" href="site.css?v=winter-2">
-<link rel="stylesheet" href="launcher.css?v=probe-timer-1">
+<link rel="stylesheet" href="launcher.css?v=unslop-1">
 <script src="launcher.js?v=probe-timer-1" type="module"></script>
 </head>
 <body class="launch-page">
 <main class="shell launch">
 <nav class="launch-nav" aria-label="Навигация"><a href="./">← Портфолио</a><a href="./#projects">Весь каталог ↗</a></nav>
 <h1>Запуск проектов</h1>
-<p class="intro">Выберите проект и систему. Команды скачивания и запуска можно скопировать одним нажатием.</p>
+<p class="intro">Выберите проект и ОС, скопируйте команды и проверьте запуск.</p>
 <section class="launch-grid" aria-label="Выбор проекта и запуск">
  <div class="launch-picker">
   <label for="launch-search">Найти проект</label>
@@ -43,10 +43,6 @@
   <section id="launch-verification" class="launch-verification" aria-labelledby="verification-heading" hidden>
    <h3 id="verification-heading">Проверка</h3>
    <p id="verification-expected"></p>
-   <div class="launch-code">
-    <div><strong id="verification-shell"></strong><button type="button" id="copy-check" class="button">Копировать проверку</button></div>
-    <pre><code id="verification-command"></code></pre>
-   </div>
    <div class="actions launch-probe" id="launch-probe" hidden>
     <button type="button" id="probe-launch" class="button">Проверить запуск</button>
     <button type="button" id="probe-stop" class="quiet" hidden>Остановить</button>
@@ -54,6 +50,10 @@
     <a id="launch-health">Открыть адрес ↗</a>
    </div>
    <p id="probe-status" role="status"></p>
+   <div class="launch-code">
+    <div><strong id="verification-shell"></strong><button type="button" id="copy-check" class="quiet">Копировать проверку</button></div>
+    <pre><code id="verification-command"></code></pre>
+   </div>
    <p id="verification-copy-status" role="status"></p>
   </section>
  </article>
