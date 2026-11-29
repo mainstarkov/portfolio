@@ -33,3 +33,4 @@
 #probe-status[data-tone=success]{color:#bdebdc}
 #probe-status[data-tone=partial]{color:#cce2ff}
 #probe-status[data-tone=error]{color:#ffccb9}
+#probe-timer{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}

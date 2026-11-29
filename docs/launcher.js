@@ -9,8 +9,11 @@ const copyStatus = document.querySelector('#launch-copy-status');
 const command = document.querySelector('#launch-command');
 const probe = document.querySelector('#launch-probe');
 const probeButton = document.querySelector('#probe-launch');
+const probeStop = document.querySelector('#probe-stop');
+const probeTimer = document.querySelector('#probe-timer');
+const probeDuration = 60_000;
 const probeStatus = document.querySelector('#probe-status');
-let activeCheck, probeRequest;
+let activeCheck, probeRequest, probeInterval;
 const osButtons = [...document.querySelectorAll('[data-os]')];
 const goPorts = new Map([
   ['go-expiring-links',8081],['go-job-queue',8083],['go-event-inbox',8084],
@@ -80,11 +83,9 @@ function renderProject() {
 }
 
 function renderVerification(check) {
-  probeRequest?.abort();
-  probeRequest = undefined;
+  cancelProbe();
   activeCheck = check?.url ? check : null;
   probe.hidden = !activeCheck;
-  probeButton.disabled = false;
   probeStatus.textContent = '';
   document.querySelector('#launch-verification').hidden = !check;
   if (!check) return;
@@ -127,19 +128,45 @@ async function readProbe(check, signal) {
     : ['Сервер ответил, но результат проверки отличается от ожидаемого.','error'];
 }
 
+function finishProbe() {
+  clearInterval(probeInterval);
+  probeRequest = undefined;
+  probeTimer.hidden = probeStop.hidden = true;
+  probeButton.disabled = false;
+}
+
+function cancelProbe() {
+  probeRequest?.abort();
+  finishProbe();
+}
+
+probeStop.onclick = () => {
+  if (!probeRequest) return;
+  cancelProbe();
+  reportProbe('Проверка остановлена.','partial');
+  probeButton.focus({preventScroll:true});
+};
+
 probeButton.onclick = async () => {
   if (!activeCheck || probeRequest) return;
   const request = new AbortController();
   probeRequest = request;
   probeButton.disabled = true;
   const check = activeCheck;
-  const waiting = AbortSignal.any([request.signal,AbortSignal.timeout(60000)]);
+  const deadline = performance.now()+probeDuration;
+  function updateTimer() {
+    probeTimer.textContent = `Осталось: ${Math.max(0,Math.ceil((deadline-performance.now())/1000))} с`;
+  }
+  updateTimer();
+  probeTimer.hidden = probeStop.hidden = false;
+  probeInterval = setInterval(updateTimer,250);
+  const waiting = AbortSignal.any([request.signal,AbortSignal.timeout(probeDuration)]);
   let lastError;
   let attempts = 0;
   try {
     while (!waiting.aborted) {
       attempts++;
-      reportProbe(`Жду локальный сервер · попытка ${attempts} · до 60 секунд.`,'pending');
+      reportProbe(`Жду локальный сервер · попытка ${attempts}.`,'pending');
       const attempt = AbortSignal.any([waiting,AbortSignal.timeout(attempts === 1 ? 15000 : 4000)]);
       try {
         const result = await readProbe(check,attempt);
@@ -159,13 +186,10 @@ probeButton.onclick = async () => {
       reportProbe('За 60 секунд проверка не прошла. '+message,'error');
     }
   } finally {
-    if (probeRequest === request) {
-      probeRequest = undefined;
-      probeButton.disabled = false;
-    }
+    if (probeRequest === request) finishProbe();
   }
 };
-window.addEventListener('pagehide',()=>probeRequest?.abort());
+window.addEventListener('pagehide',cancelProbe);
 
 function filterProjects(preferred) {
   const term = finder.value.trim().toLocaleLowerCase('ru');
