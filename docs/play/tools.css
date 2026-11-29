@@ -64,3 +64,7 @@
 .calc-total{font-size:2.3rem;font-weight:750;line-height:1.1;margin:14px 0}
 #retry-rows{padding:0;list-style:none}
 #retry-rows li{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;background:#edf5fa;border-radius:10px;padding:9px 12px;margin:6px 0;font-variant-numeric:tabular-nums}
+#panel textarea{display:block;width:100%;min-width:0;margin:5px 0 12px;padding:10px;border:1px solid #7899ad;border-radius:10px;resize:vertical;background:#f8fbfd;color:inherit;font:.94rem/1.5 ui-monospace,monospace}
+.data-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+.data-rows li{align-items:start;display:grid;grid-template-columns:minmax(0,1fr)}
+.data-rows code{white-space:pre-wrap;overflow-wrap:anywhere}

@@ -1,5 +1,33 @@
 [
   {
+    "name": "go-json-diff",
+    "title": "Сравнение JSON",
+    "description": "Сравнивает два JSON-документа и находит добавленные, удалённые и изменённые значения.",
+    "stack": "Go / Бэкенд",
+    "filters": [
+      "go",
+      "backend"
+    ],
+    "code": "https://github.com/mainstarkov/portfolio/tree/main/projects/go/go-json-diff",
+    "demo": "go-json-diff/",
+    "play": "https://mainstarkov.github.io/portfolio/play/?project=go-json-diff",
+    "live": false
+  },
+  {
+    "name": "go-csv-redact",
+    "title": "Удаление колонок CSV",
+    "description": "Удаляет выбранные столбцы перед передачей или публикацией CSV.",
+    "stack": "Go / Бэкенд",
+    "filters": [
+      "go",
+      "backend"
+    ],
+    "code": "https://github.com/mainstarkov/portfolio/tree/main/projects/go/go-csv-redact",
+    "demo": "go-csv-redact/",
+    "play": "https://mainstarkov.github.io/portfolio/play/?project=go-csv-redact",
+    "live": false
+  },
+  {
     "name": "go-delivery-quote",
     "title": "Калькулятор доставки",
     "description": "Считает стоимость и срок доставки по учебным тарифам с учётом веса.",

@@ -1,6 +1,9 @@
 import {entries} from './demo.js';
+import {compareJSON,redactCSV} from './data-tools.js';
 
 const tools = {
+  'go-json-diff': ['Сравнение JSON','Вставьте два JSON-документа, чтобы увидеть добавленные, удалённые и изменённые значения. Ввод обрабатывается на устройстве.','../go-json-diff/'],
+  'go-csv-redact': ['Удаление колонок CSV','Уберите лишние колонки перед передачей таблицы. Данные обрабатываются на устройстве.','../go-csv-redact/'],
   'go-delivery-quote': ['Калькулятор доставки','Сравните учебные тарифы по городу, в регион и в удалённую зону. Стоимость зависит от веса посылки.','../go-delivery-quote/'],
   'go-retry-schedule': ['Расписание повторов','Посмотрите, как растёт пауза между повторными попытками и когда срабатывает ограничение.','../go-retry-schedule/'],
   'go-room-booking': ['Бронирование комнат','Забронируйте переговорную и проверьте, свободна ли она в нужное время.','../go-room-booking/'],
@@ -437,7 +440,55 @@ function retrySchedule(form) {
   status.textContent = '';
 }
 
+function jsonDiff(form) {
+  const list = panel.querySelector('#diff-rows');
+  function render() {
+    list.replaceChildren();
+    try {
+      const changes = compareJSON(form.elements.before.value,form.elements.after.value);
+      for (const [path,kind,before,after] of changes.slice(0,250)) {
+        const row = document.createElement('li');
+        const heading = element('strong',kind+' · '+(path || 'Корень JSON'));
+        const text = value => value === undefined ? '—' : JSON.stringify(value);
+        row.append(heading,element('code',text(before)+' → '+text(after)));
+        list.append(row);
+      }
+      status.textContent = changes.length ? `Найдено изменений: ${changes.length}.` +
+        (changes.length > 250 ? ' Показаны первые 250.' : '') : 'Документы совпадают.';
+    } catch (error) {
+      status.textContent = error instanceof SyntaxError ? 'Проверьте синтаксис обоих JSON-документов.' : error.message;
+    }
+  }
+  form.onsubmit = event => { event.preventDefault(); render(); };
+  render();
+}
+
+function csvRedact(form) {
+  const output = panel.querySelector('#redact-output');
+  const download = panel.querySelector('#redact-download');
+  let downloadUrl;
+  function render() {
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    download.hidden = true;
+    output.value = '';
+    try {
+      const columns = form.elements.columns.value.split(/\r?\n/).filter(Boolean);
+      const csv = redactCSV(form.elements.csv.value,columns);
+      output.value = csv;
+      downloadUrl = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+      download.href = downloadUrl;
+      download.hidden = false;
+      status.textContent = 'CSV готов к скачиванию.';
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  }
+  form.onsubmit = event => { event.preventDefault(); render(); };
+  render();
+}
+
 const screens = {
+  'go-json-diff': jsonDiff, 'go-csv-redact': csvRedact,
   'go-delivery-quote': deliveryQuote, 'go-retry-schedule': retrySchedule,
   'go-room-booking': roomBooking, 'go-choice-poll': choicePoll,
   'go-event-inbox': eventInbox, 'go-job-queue': jobQueue,

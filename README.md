@@ -35,6 +35,8 @@ API на Go, Telegram-боты и небольшие инструменты на
 | [Проверка CSV](projects/go/go-csv-audit) | Проверяет заголовки CSV и показывает номера записей с неверным числом колонок. | `http://127.0.0.1:8089` | [Инструкция](https://mainstarkov.github.io/portfolio/go-csv-audit/) |
 | [Калькулятор доставки](projects/go/go-delivery-quote) | Считает стоимость и срок доставки по учебным тарифам с учётом веса. | `http://127.0.0.1:8091` | [Инструкция](https://mainstarkov.github.io/portfolio/go-delivery-quote/) · [Демо](https://mainstarkov.github.io/portfolio/play/?project=go-delivery-quote) |
 | [Расписание повторов](projects/go/go-retry-schedule) | Строит расписание повторных попыток с удвоением паузы и заданным пределом. | `http://127.0.0.1:8092` | [Инструкция](https://mainstarkov.github.io/portfolio/go-retry-schedule/) · [Демо](https://mainstarkov.github.io/portfolio/play/?project=go-retry-schedule) |
+| [Сравнение JSON](projects/go/go-json-diff) | Сравнивает два JSON-документа и находит добавленные, удалённые и изменённые значения. | `http://127.0.0.1:8093` | [Инструкция](https://mainstarkov.github.io/portfolio/go-json-diff/) · [Демо](https://mainstarkov.github.io/portfolio/play/?project=go-json-diff) |
+| [Удаление колонок CSV](projects/go/go-csv-redact) | Удаляет выбранные столбцы перед передачей или публикацией CSV. | `http://127.0.0.1:8094` | [Инструкция](https://mainstarkov.github.io/portfolio/go-csv-redact/) · [Демо](https://mainstarkov.github.io/portfolio/play/?project=go-csv-redact) |
 
 Для запуска сервиса перейдите в его папку и выполните `go run .` (Go 1.22+). Примеры `curl` находятся в README каждого сервиса.
 
