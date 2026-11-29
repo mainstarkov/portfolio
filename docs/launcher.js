@@ -1,3 +1,5 @@
+import {launchRecipe} from "./launcher-recipes.js";
+
 const finder = document.querySelector('#launch-search');
 const picker = document.querySelector('#launch-project');
 const detail = document.querySelector('#launch-detail');
@@ -24,28 +26,19 @@ function repoParts(url) {
   return {clone:'https://github.com/'+match[1]+'.git', root:'https://github.com/'+match[1], repo:match[1].split('/')[1], branch:match[2], path:match[3]};
 }
 
-function cloneCommand(repo, windows, launchGo) {
-  const clone = 'git clone --depth 1';
+function cloneCommand(repo, windows, launchSteps) {
   const folder = repo.path ? repo.path.split('/').at(-1)+'-source' : repo.repo;
-  if (windows) {
-    const cloneLine = repo.path
-      ? `${clone} --filter=blob:none --sparse --branch ${repo.branch} ${repo.clone} ${folder}`
-      : `${clone} ${repo.clone} ${folder}`;
-    const directory = `.\\${folder}`+(repo.path ? '\\'+repo.path.replaceAll('/','\\') : '');
-    const location = `Set-Location -LiteralPath ${directory} -ErrorAction Stop`;
-    const enter = launchGo ? location+"\ngo run ." : location;
-    const next = repo.path
-      ? `  git -C ${folder} sparse-checkout set ${repo.path}\n  if ($LASTEXITCODE -eq 0) {\n    ${enter.replaceAll('\n','\n    ')}\n  }`
-      : '  '+enter;
-    return `${cloneLine}\nif ($LASTEXITCODE -eq 0) {\n${next}\n}`;
-  }
-  const steps = repo.path ? [
-    `${clone} --filter=blob:none --sparse --branch ${repo.branch} ${repo.clone} ${folder}`,
-    `git -C ${folder} sparse-checkout set ${repo.path}`,
-    `cd ${folder}/${repo.path}`
-  ] : [`${clone} ${repo.clone} ${folder}`,`cd ${folder}`];
-  if (launchGo) steps.push('go run .');
-  return steps.join(' &&\n');
+  const flags = repo.path ? ` --filter=blob:none --sparse --branch ${repo.branch}` : '';
+  const download = [`git clone --depth 1${flags} ${repo.clone} ${folder}`];
+  if (repo.path) download.push(`git -C ${folder} sparse-checkout set ${repo.path}`);
+  const directory = [folder,repo.path].filter(Boolean).join('/');
+  if (!windows) return [...download,`cd ${directory}`,...launchSteps].join(' &&\n');
+  const enter = `Set-Location -LiteralPath .\\${directory.replaceAll('/','\\')} -ErrorAction Stop`;
+  const steps = [...download,enter,...launchSteps];
+  return '& {\n'+steps.flatMap((step,index) => {
+    const verify = !step.startsWith('Set-') && index < steps.length-1;
+    return verify ? ['  '+step,'  if ($LASTEXITCODE -ne 0) { return }'] : ['  '+step];
+  }).join('\n')+'\n}';
 }
 
 function selectedProject() {
@@ -59,7 +52,7 @@ function renderProject() {
   const repo = project.repository;
   const windows = os === 'windows';
   const port = goPorts.get(project.name);
-  const launchGo = Boolean(port && repo.path);
+  const recipe = launchRecipe(project,os,port);
   document.querySelector('#project-title').textContent = project.title;
   document.querySelector('#project-about').textContent = project.description;
   document.querySelector('#project-demo').href = project.play || project.demo;
@@ -72,16 +65,17 @@ function renderProject() {
   if (!zip.hidden) zip.href = repo.root+'/archive/HEAD.zip';
   osButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.os === os)));
   document.querySelector('#launch-shell').textContent = windows ? 'PowerShell' : 'Терминал';
-  document.querySelector('#launch-note').textContent = launchGo ?
-    'Нужны Git и Go 1.22+. Вставьте весь блок в терминал. Сервер запустится после скачивания.' :
+  document.querySelector('#launch-note').textContent = recipe ?
+    `Нужны Git и ${recipe.requirement}. Вставьте весь блок в терминал.` +
+      (recipe.note ? ' '+recipe.note : '') :
     'Нужен Git. Этот блок скачает исходники и откроет папку проекта. Команды запуска смотрите в инструкции.';
   const health = document.querySelector('#launch-health');
-  health.hidden = !launchGo;
-  if (launchGo) {
-    health.href = `http://127.0.0.1:${port}/healthz`;
-    health.textContent = `Проверить после запуска · 127.0.0.1:${port} ↗`;
+  health.hidden = !recipe?.url;
+  if (recipe?.url) {
+    health.href = recipe.url;
+    health.textContent = `Открыть после запуска · ${new URL(recipe.url).host} ↗`;
   }
-  command.textContent = cloneCommand(repo,windows,launchGo);
+  command.textContent = cloneCommand(repo,windows,recipe?.steps ?? []);
   copyStatus.textContent = '';
 }
 

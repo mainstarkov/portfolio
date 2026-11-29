@@ -28,7 +28,7 @@ function render() {
         const card = element("article", "", "card");
         const links = element("div", "", "card-links");
         links.append(link(project.play || project.demo, "Попробовать ↗"));
-        if (!project.live) links.append(link("start.html?project="+encodeURIComponent(project.name), "Запуск ↗"));
+        if (!project.live || project.filters.includes("node")) links.append(link("start.html?project="+encodeURIComponent(project.name), "Запуск ↗"));
         links.append(link(project.code, "Исходники ↗"));
         card.append(element("p", project.stack, "tags"), element("h3", project.title), element("p", project.description), links);
         return card;
