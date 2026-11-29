@@ -41,7 +41,10 @@ func quote(w http.ResponseWriter, r *http.Request) {
 
 func main() {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok")) })
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "https://mainstarkov.github.io")
+		_, _ = w.Write([]byte("ok"))
+	})
 	mux.HandleFunc("GET /quote", quote)
 	server := http.Server{Addr: "127.0.0.1:8091", Handler: mux, ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second}
 	log.Printf("Delivery Quote: http://%s", server.Addr)

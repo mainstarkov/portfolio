@@ -132,14 +132,31 @@ probeButton.onclick = async () => {
   const request = new AbortController();
   probeRequest = request;
   probeButton.disabled = true;
-  reportProbe('Проверяю локальный сервер…','pending');
+  const check = activeCheck;
+  const waiting = AbortSignal.any([request.signal,AbortSignal.timeout(60000)]);
+  let lastError;
+  let attempts = 0;
   try {
-    const signal = AbortSignal.any([request.signal,AbortSignal.timeout(15000)]);
-    const result = await readProbe(activeCheck,signal);
-    if (probeRequest === request) reportProbe(...result);
-  } catch {
+    while (!waiting.aborted) {
+      attempts++;
+      reportProbe(`Жду локальный сервер · попытка ${attempts} · до 60 секунд.`,'pending');
+      const attempt = AbortSignal.any([waiting,AbortSignal.timeout(attempts === 1 ? 15000 : 4000)]);
+      try {
+        const result = await readProbe(check,attempt);
+        if (probeRequest !== request) return;
+        if (result[1] !== 'error') {
+          reportProbe(...result);
+          return;
+        }
+        lastError = result[0];
+      } catch {
+        if (probeRequest !== request) return;
+      }
+      if (!waiting.aborted) await new Promise(resolve=>setTimeout(resolve,1000));
+    }
     if (probeRequest === request) {
-      reportProbe('Нет ответа. Убедитесь, что сервер запущен, и разрешите доступ к локальному серверу, если браузер запросит его. Можно проверить через «Открыть адрес».','error');
+      const message = lastError || 'Ответ не получен. Убедитесь, что сервер запущен, и проверьте разрешение браузера на доступ к localhost.';
+      reportProbe('За 60 секунд проверка не прошла. '+message,'error');
     }
   } finally {
     if (probeRequest === request) {

@@ -64,7 +64,10 @@ func process(input []byte) (any, error) {
 }
 func main() {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "https://mainstarkov.github.io")
+		_, _ = w.Write([]byte("ok"))
+	})
 	mux.HandleFunc("POST /audit", func(w http.ResponseWriter, r *http.Request) {
 		input, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 65536))
 		if err != nil {

@@ -20,7 +20,10 @@ func main() {
 	var mu sync.Mutex
 	events := make([]event, 0, capacity)
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "https://mainstarkov.github.io")
+		_, _ = w.Write([]byte("ok"))
+	})
 	mux.HandleFunc("POST /events", func(w http.ResponseWriter, r *http.Request) {
 		var item event
 		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&item) != nil {

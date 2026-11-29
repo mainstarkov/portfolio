@@ -28,7 +28,10 @@ func output(w http.ResponseWriter, status int, value any) {
 func routes() http.Handler {
 	var mu sync.Mutex
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "https://mainstarkov.github.io")
+		_, _ = w.Write([]byte("ok"))
+	})
 	type movement struct {
 		SKU   string
 		Delta int

@@ -20,7 +20,10 @@ func routes() *http.ServeMux {
 	mux := http.NewServeMux()
 	var mu sync.Mutex
 	links := map[string]link{}
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "https://mainstarkov.github.io")
+		_, _ = w.Write([]byte("ok"))
+	})
 	mux.HandleFunc("POST /links", func(w http.ResponseWriter, r *http.Request) {
 		var input struct {
 			URL string
