@@ -5,6 +5,7 @@ const forestStill = forestBanner.querySelector('source');
 const forestAnimation = forestBanner.querySelector('img');
 const snow = document.querySelector('#snowfall');
 const snowToggle = document.querySelector('#snow-toggle');
+const snowState = document.querySelector('#snow-state');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const seasonButtons = [...controls.querySelectorAll('[data-season]')];
 
@@ -27,9 +28,11 @@ function updateSnow() {
   const winter = season === 'winter';
   snowToggle.hidden = !winter;
   snowToggle.disabled = motion.matches;
-  snowToggle.setAttribute('aria-pressed',String(winter && snowEnabled && !motion.matches));
+  const falling = winter && snowEnabled && !motion.matches;
+  snowToggle.setAttribute('aria-pressed',String(falling));
+  snowState.textContent = falling ? 'Вкл.' : 'Выкл.';
   snowToggle.title = motion.matches ? 'Анимация отключена настройками устройства' : '';
-  snow.hidden = !winter || !snowEnabled || motion.matches;
+  snow.hidden = !falling;
   if (!snow.hidden && !snow.childElementCount) {
     for (let i=0;i<28;i++) {
       const flake = document.createElement('span');
@@ -46,7 +49,7 @@ function updateSnow() {
 function updateScene() {
   const winter = season === 'winter';
   document.body.dataset.season = season;
-  const asset = winter ? 'hedgehog-winter' : 'hedgehog-forest-'+mode;
+  const asset = winter ? 'hedgehog-winter-walk' : 'hedgehog-forest-'+mode;
   forestStill.srcset = asset+'.png';
   forestAnimation.src = asset+(motion.matches ? '.png' : '.gif');
   forestAnimation.alt = winter ? 'Пиксельный ёжик в красном шарфе среди снежных елей' :

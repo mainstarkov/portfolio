@@ -6,8 +6,8 @@
 <meta name="description" content="Портфолио mainstarkov. Бэкенд на Go, Telegram-боты, инструменты и веб-демо.">
 <title>mainstarkov — портфолио разработчика | Go, API, Telegram</title>
 <link rel="icon" href="hedgehog.jpg">
-<link rel="stylesheet" href="site.css?v=winter-1">
-<script src="forest.js?v=winter-1" defer></script>
+<link rel="stylesheet" href="site.css?v=winter-2">
+<script src="forest.js?v=winter-2" defer></script>
 <script src="site.js?v=winter-1" defer></script>
 </head>
 <body data-season="winter">
@@ -33,15 +33,18 @@
 </section>
 <section class="season-scene" aria-label="Ёжик в лесу">
  <picture class="forest-banner">
-  <source media="(prefers-reduced-motion: reduce)" srcset="hedgehog-winter.png">
-  <img src="hedgehog-winter.png" alt="Пиксельный ёжик в красном шарфе среди снежных елей" width="960" height="300">
+  <source media="(prefers-reduced-motion: reduce)" srcset="hedgehog-winter-walk.png">
+  <img src="hedgehog-winter-walk.png" alt="Пиксельный ёжик в красном шарфе среди снежных елей" width="960" height="300">
  </picture>
  <div class="season-controls" hidden>
-  <div class="season-modes" role="group" aria-label="Оформление">
+  <div class="season-modes" role="group" aria-label="Тема баннера">
    <button type="button" data-season="winter" aria-pressed="true">Зима</button>
    <button type="button" data-season="forest" aria-pressed="false">Зелёный лес</button>
   </div>
-  <button id="snow-toggle" type="button" aria-pressed="true">Снег</button>
+  <button id="snow-toggle" type="button" aria-pressed="true">
+   <span class="snow-icon" aria-hidden="true">❄</span><span>Снег</span>
+   <span id="snow-state" aria-hidden="true">Вкл.</span>
+  </button>
   <div class="forest-modes" role="group" aria-label="Время суток в лесу" hidden>
    <button type="button" data-forest-mode="cycle" aria-pressed="true">Авто</button>
    <button type="button" data-forest-mode="morning" aria-pressed="false">Утро</button>
