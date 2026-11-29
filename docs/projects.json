@@ -1,5 +1,33 @@
 [
   {
+    "name": "go-delivery-quote",
+    "title": "Калькулятор доставки",
+    "description": "Считает стоимость и срок доставки по учебным тарифам с учётом веса.",
+    "stack": "Go / Бэкенд",
+    "filters": [
+      "go",
+      "backend"
+    ],
+    "code": "https://github.com/mainstarkov/portfolio/tree/main/projects/go/go-delivery-quote",
+    "demo": "go-delivery-quote/",
+    "play": "https://mainstarkov.github.io/portfolio/play/?project=go-delivery-quote",
+    "live": false
+  },
+  {
+    "name": "go-retry-schedule",
+    "title": "Расписание повторов",
+    "description": "Строит расписание повторных попыток с удвоением паузы и заданным пределом.",
+    "stack": "Go / Бэкенд",
+    "filters": [
+      "go",
+      "backend"
+    ],
+    "code": "https://github.com/mainstarkov/portfolio/tree/main/projects/go/go-retry-schedule",
+    "demo": "go-retry-schedule/",
+    "play": "https://mainstarkov.github.io/portfolio/play/?project=go-retry-schedule",
+    "live": false
+  },
+  {
     "name": "telegram-preview",
     "title": "Telegram Preview",
     "description": "Открывает браузерный чат с демо Telegram-бота и распознаёт команды и кнопки из публичной ссылки GitHub.",

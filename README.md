@@ -33,6 +33,8 @@ API на Go, Telegram-боты и небольшие инструменты на
 | [Голосование](projects/go/go-choice-poll) | Принимает один голос от участника и показывает результаты по вариантам. | `http://127.0.0.1:8087` | [Инструкция](https://mainstarkov.github.io/portfolio/go-choice-poll/) |
 | [Объединение интервалов](projects/go/go-slot-merge) | Сортирует интервалы и объединяет пересечения и соседние отрезки. | `http://127.0.0.1:8088` | [Инструкция](https://mainstarkov.github.io/portfolio/go-slot-merge/) |
 | [Проверка CSV](projects/go/go-csv-audit) | Проверяет заголовки CSV и показывает номера записей с неверным числом колонок. | `http://127.0.0.1:8089` | [Инструкция](https://mainstarkov.github.io/portfolio/go-csv-audit/) |
+| [Калькулятор доставки](projects/go/go-delivery-quote) | Считает стоимость и срок доставки по учебным тарифам с учётом веса. | `http://127.0.0.1:8091` | [Инструкция](https://mainstarkov.github.io/portfolio/go-delivery-quote/) · [Демо](https://mainstarkov.github.io/portfolio/play/?project=go-delivery-quote) |
+| [Расписание повторов](projects/go/go-retry-schedule) | Строит расписание повторных попыток с удвоением паузы и заданным пределом. | `http://127.0.0.1:8092` | [Инструкция](https://mainstarkov.github.io/portfolio/go-retry-schedule/) · [Демо](https://mainstarkov.github.io/portfolio/play/?project=go-retry-schedule) |
 
 Для запуска сервиса перейдите в его папку и выполните `go run .` (Go 1.22+). Примеры `curl` находятся в README каждого сервиса.
 

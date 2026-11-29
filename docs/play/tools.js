@@ -1,6 +1,8 @@
 import {entries} from './demo.js';
 
 const tools = {
+  'go-delivery-quote': ['Калькулятор доставки','Сравните учебные тарифы по городу, в регион и в удалённую зону. Стоимость зависит от веса посылки.','../go-delivery-quote/'],
+  'go-retry-schedule': ['Расписание повторов','Посмотрите, как растёт пауза между повторными попытками и когда срабатывает ограничение.','../go-retry-schedule/'],
   'go-room-booking': ['Бронирование комнат','Забронируйте переговорную и проверьте, свободна ли она в нужное время.','../go-room-booking/'],
   'go-choice-poll': ['Голосование за язык','Выберите Go, Python или Rust. Результаты обновляются сразу после голосования.','../go-choice-poll/'],
   'go-event-inbox': ['Go Event Inbox','Отправьте событие, затем попробуйте повторить его или использовать тот же ID для другого типа.','../go-event-inbox/'],
@@ -385,7 +387,58 @@ function choicePoll(form, run) {
   render();
 }
 
+function deliveryQuote(form) {
+  const rubles = value => new Intl.NumberFormat('ru',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(value);
+  const tariffs = {city:[250,45,1],region:[420,65,3],remote:[690,95,6]};
+  function render() {
+    const [base,perHalfKilo,days] = tariffs[form.elements.zone.value];
+    const weight = Math.ceil(form.elements.grams.valueAsNumber/500)*perHalfKilo;
+    panel.querySelector('#quote-total').textContent = rubles(base+weight);
+    panel.querySelector('#quote-breakdown').replaceChildren(...[
+      ['Базовый тариф',rubles(base)],['Доплата за вес',rubles(weight)],['Оценка срока',days+' дн.']
+    ].map(([label,value]) => {
+      const row = document.createElement('div');
+      row.append(element('dt',label),element('dd',value));
+      return row;
+    }));
+    status.textContent = 'Стоимость обновлена.';
+  }
+  form.onsubmit = event => { event.preventDefault(); render(); };
+  render();
+  status.textContent = '';
+}
+
+function retrySchedule(form) {
+  const list = panel.querySelector('#retry-rows');
+  function render() {
+    const count = form.elements.retries.valueAsNumber;
+    const cap = form.elements.cap.valueAsNumber;
+    let delay = form.elements.initial.valueAsNumber;
+    if (delay > cap) {
+      status.textContent = 'Максимальное ожидание должно быть не меньше первого.';
+      panel.querySelector('#retry-total').textContent = '';
+      list.replaceChildren();
+      return;
+    }
+    let elapsed = 0;
+    const rows = Array.from({length:count},(_,index) => {
+      elapsed += delay;
+      const row = document.createElement('li');
+      row.append(element('strong','Повтор '+(index+1)),element('span','Пауза '+delay+' с'),element('span','На '+elapsed+'-й секунде'));
+      delay = Math.min(delay*2,cap);
+      return row;
+    });
+    list.replaceChildren(...rows);
+    panel.querySelector('#retry-total').textContent = 'Последняя попытка через '+elapsed+' с';
+    status.textContent = 'Расписание обновлено.';
+  }
+  form.onsubmit = event => { event.preventDefault(); render(); };
+  render();
+  status.textContent = '';
+}
+
 const screens = {
+  'go-delivery-quote': deliveryQuote, 'go-retry-schedule': retrySchedule,
   'go-room-booking': roomBooking, 'go-choice-poll': choicePoll,
   'go-event-inbox': eventInbox, 'go-job-queue': jobQueue,
   'go-stock-counter': stock, taskflow: tasks, 'rs-palette-contrast': contrast, 'node-query-card': query

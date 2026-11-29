@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Интерактивное демо · Portfolio</title>
 <link rel="stylesheet" href="weather.css">
-<link rel="stylesheet" href="tools.css?v=booking-2">
-<script type="module" src="tools.js?v=booking-2"></script>
+<link rel="stylesheet" href="tools.css?v=go-new-1">
+<script type="module" src="tools.js?v=go-new-1"></script>
 </head>
 <body>
 <main>
@@ -16,6 +16,29 @@
 <div id="panel"></div>
 <p id="status" role="status"></p>
 </main>
+
+<template id="go-delivery-quote">
+<form>
+ <div class="fields delivery-fields">
+  <label>Тарифная зона <select name="zone"><option value="city">По городу</option><option value="region">В регион</option><option value="remote">Удалённая зона</option></select></label>
+  <label>Вес посылки, г <input name="grams" type="number" value="1200" min="1" max="30000" required></label>
+ </div>
+ <div class="actions"><button>Рассчитать доставку</button></div>
+</form>
+<section class="result"><h2>Стоимость доставки</h2><div id="quote-total" class="calc-total"></div><dl id="quote-breakdown" class="rows"></dl></section>
+</template>
+
+<template id="go-retry-schedule">
+<form>
+ <div class="fields">
+  <label>Повторы <input name="retries" type="number" value="5" min="1" max="12" required></label>
+  <label>Первое ожидание, с <input name="initial" type="number" value="2" min="1" max="86400" required></label>
+  <label>Макс. ожидание, с <input name="cap" type="number" value="10" min="1" max="86400" required></label>
+ </div>
+ <div class="actions"><button>Построить расписание</button></div>
+</form>
+<section class="result"><h2>Расписание повторов</h2><p id="retry-total"></p><ol id="retry-rows"></ol></section>
+</template>
 
 <template id="go-room-booking">
 <div class="booking-layout">
