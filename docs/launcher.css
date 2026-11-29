@@ -20,3 +20,8 @@
 .launch #launch-status:empty,.launch #launch-copy-status:empty{display:none}
 #launch-health{display:inline-block;margin-top:12px}
 @media(max-width:680px){.launch-grid{grid-template-columns:1fr}.launch-links{gap:7px}.launch-links a{padding-inline:8px}}
+.launch-verification{margin-top:22px;padding-top:17px;border-top:1px solid var(--line)}
+.launch-verification h3{margin:0;font-size:1.25rem}
+#verification-expected,#verification-copy-status{font-size:.9rem;color:var(--muted)}
+#verification-expected{margin:5px 0 12px}
+#verification-copy-status:empty{display:none}

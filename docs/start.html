@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Скачать и запустить проект · mainstarkov</title>
 <link rel="stylesheet" href="site.css?v=winter-2">
-<link rel="stylesheet" href="launcher.css">
-<script src="launcher.js?v=stacks-1" type="module"></script>
+<link rel="stylesheet" href="launcher.css?v=checks-1">
+<script src="launcher.js?v=checks-1" type="module"></script>
 </head>
 <body class="launch-page">
 <main class="shell launch">
@@ -40,7 +40,16 @@
    <pre><code id="launch-command"></code></pre>
   </div>
   <p id="launch-copy-status" role="status"></p>
-  <a id="launch-health" hidden>Проверить локальный сервер ↗</a>
+  <section id="launch-verification" class="launch-verification" aria-labelledby="verification-heading" hidden>
+   <h3 id="verification-heading">Проверка</h3>
+   <p id="verification-expected"></p>
+   <div class="launch-code">
+    <div><strong id="verification-shell"></strong><button type="button" id="copy-check" class="button">Копировать проверку</button></div>
+    <pre><code id="verification-command"></code></pre>
+   </div>
+   <a id="launch-health" hidden>Открыть после запуска ↗</a>
+   <p id="verification-copy-status" role="status"></p>
+  </section>
  </article>
 </section>
 <noscript><p>Инструкции для каждого проекта доступны в каталоге на GitHub. <a href="https://github.com/mainstarkov/portfolio">Открыть каталог ↗</a></p></noscript>

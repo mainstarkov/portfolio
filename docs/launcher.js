@@ -1,4 +1,5 @@
-import {launchRecipe} from "./launcher-recipes.js";
+import {launchRecipe} from "./launcher-recipes.js?v=checks-1";
+import {projectCheck} from "./launcher-checks.js";
 
 const finder = document.querySelector('#launch-search');
 const picker = document.querySelector('#launch-project');
@@ -69,14 +70,21 @@ function renderProject() {
     `Нужны Git и ${recipe.requirement}. Вставьте весь блок в терминал.` +
       (recipe.note ? ' '+recipe.note : '') :
     'Нужен Git. Этот блок скачает исходники и откроет папку проекта. Команды запуска смотрите в инструкции.';
-  const health = document.querySelector('#launch-health');
-  health.hidden = !recipe?.url;
-  if (recipe?.url) {
-    health.href = recipe.url;
-    health.textContent = `Открыть после запуска · ${new URL(recipe.url).host} ↗`;
-  }
+  renderVerification(projectCheck(project.name,os,recipe,port));
   command.textContent = cloneCommand(repo,windows,recipe?.steps ?? []);
   copyStatus.textContent = '';
+}
+
+function renderVerification(check) {
+  document.querySelector('#launch-verification').hidden = !check;
+  if (!check) return;
+  document.querySelector('#verification-expected').textContent = check.expected;
+  document.querySelector('#verification-shell').textContent = check.label;
+  document.querySelector('#verification-command').textContent = check.text;
+  document.querySelector('#verification-copy-status').textContent = '';
+  const address = document.querySelector('#launch-health');
+  address.hidden = !check.url;
+  if (check.url) address.href = check.url;
 }
 
 function filterProjects(preferred) {
@@ -100,19 +108,24 @@ for (const button of osButtons) button.onclick = () => {
   os = button.dataset.os;
   renderProject();
 };
-document.querySelector('#copy-launch').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(command.textContent);
-    copyStatus.textContent = 'Команды скопированы.';
-  } catch {
-    const selection = getSelection();
-    const range = document.createRange();
-    range.selectNodeContents(command);
-    selection.removeAllRanges();
-    selection.addRange(range);
-    copyStatus.textContent = 'Команды выделены. Скопируйте их вручную.';
-  }
-};
+function connectCopy(button, source, outcome, message) {
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(source.textContent);
+      outcome.textContent = message;
+    } catch {
+      const selection = getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      outcome.textContent = 'Текст выделен. Скопируйте его вручную.';
+    }
+  };
+}
+connectCopy(document.querySelector('#copy-launch'),command,copyStatus,'Команды скопированы.');
+connectCopy(document.querySelector('#copy-check'),document.querySelector('#verification-command'),
+  document.querySelector('#verification-copy-status'),'Проверка скопирована.');
 fetch('projects.json').then(response=>{
   if (!response.ok) throw new Error('Каталог недоступен');
   return response.json();

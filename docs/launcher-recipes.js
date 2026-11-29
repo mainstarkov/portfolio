@@ -12,7 +12,12 @@ const python = new Map([
   ['tidybox','tidybox.py .'],
   ['uptime-check','uptime_check.py https://example.com --timeout 5 --json'],
   ['weathernow','weathernow.py Moscow'],
-  ['telegram-preview','-m http.server 8000 --bind 127.0.0.1']
+  ['telegram-preview','-m http.server 8000 --bind 127.0.0.1'],
+  ['rezyme','-m http.server 8000 --bind 127.0.0.1'],
+  ['socksy','-m http.server 8000 --bind 127.0.0.1'],
+  ['tripplan','-m http.server 8000 --bind 127.0.0.1'],
+  ['wanderlust','-m http.server 8000 --bind 127.0.0.1'],
+  ['ridex-local','server.py']
 ]);
 const node = new Map([
   ['node-coffee-ratio','main.mjs'],
@@ -30,6 +35,15 @@ const rust = new Map([
   ['rs-unit-counter','1572864'],
   ['rs-week-grid','Walk "Read a book"']
 ]);
+const go = new Map([
+  ['go-csv-columns','example.csv name city'],
+  ['go-dir-weight','.'],
+  ['go-file-fingerprint','README.md'],
+  ['go-text-tally','README.md'],
+  ['go-timer-board','3s'],
+  ['go-url-batch','example.txt'],
+  ['repomap','-out example-map.html .']
+]);
 const details = {
   'netscout':'Откроется справка по командам.',
   'node-dev-port':'Пример проверяет порт 3000 только на вашем компьютере.',
@@ -40,6 +54,11 @@ const details = {
 };
 const endpoints = {
   'telegram-preview':'http://127.0.0.1:8000/',
+  rezyme:'http://127.0.0.1:8000/',
+  socksy:'http://127.0.0.1:8000/',
+  tripplan:'http://127.0.0.1:8000/',
+  wanderlust:'http://127.0.0.1:8000/',
+  'ridex-local':'http://localhost:8765/',
   'node-coffee-ratio':'http://127.0.0.1:3000/',
   'node-reading-pace':'http://127.0.0.1:3000/',
   'node-team-split':'http://127.0.0.1:3000/',
@@ -54,6 +73,7 @@ export function launchRecipe(project, os, goPort) {
   const npm = windows ? 'npm.cmd' : 'npm';
   const make = (steps,requirement,note=details[name] || '')=>({steps,requirement,note,url:endpoints[name]});
   if (goPort) return {steps:['go run .'],requirement:'Go 1.22+',url:`http://127.0.0.1:${goPort}/healthz`};
+  if (go.has(name)) return make(['go run . '+go.get(name)],'Go 1.22+');
   if (name === 'eztext-practice') {
     const interpreter = windows ? '.\\.venv\\Scripts\\python.exe' : '.venv/bin/python';
     return make([`${pythonCommand} -m venv .venv`,`${interpreter} -m pip install -r requirements.txt`,`${interpreter} main.py`],
@@ -72,7 +92,7 @@ export function launchRecipe(project, os, goPort) {
         : `printf '%s\\n' '${fixture}' > example.json`);
     }
     steps.push(`${pythonCommand} ${python.get(name)}`);
-    return make(steps,'Python 3.10+');
+    return make(steps,name === 'ridex-local' ? 'Python 3.13+' : 'Python 3.10+');
   }
   if (node.has(name)) return make(['node '+node.get(name)],'Node.js 20+');
   if (rust.has(name)) {
