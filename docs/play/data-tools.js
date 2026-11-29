@@ -76,9 +76,16 @@ export function redactCSV({header,rows}, columns) {
   if (unknown !== undefined) throw new Error('Колонка не найдена: '+unknown);
   const keep = header.map((name,index)=>columns.includes(name) ? -1 : index).filter(i=>i>=0);
   if (!keep.length) throw new Error('Оставьте хотя бы одну колонку.');
+  return {
+    header:keep.map(index=>header[index]),
+    rows:rows.map(row=>keep.map(index=>row[index]))
+  };
+}
+
+export function serializeCSV({header,rows}) {
   const serialize = value => /[",\r\n]|^\s/.test(value) || value === '\\.' ? '"'+value.replaceAll('"','""')+'"' : value;
   return [header,...rows].map(row => {
-    if (keep.length === 1 && row[keep[0]] === '') return '""';
-    return keep.map(index=>serialize(row[index])).join(',');
+    if (row.length === 1 && row[0] === '') return '""';
+    return row.map(serialize).join(',');
   }).join('\n')+'\n';
 }

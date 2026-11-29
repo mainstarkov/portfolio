@@ -1,5 +1,5 @@
 import {entries} from './demo.js';
-import {compareJSON,readCSV,redactCSV} from './data-tools.js';
+import {compareJSON,readCSV,redactCSV,serializeCSV} from './data-tools.js?v=preview-1';
 
 const tools = {
   'go-json-diff': ['Сравнение JSON','Вставьте два JSON-документа, чтобы увидеть добавленные, удалённые и изменённые значения. Ввод обрабатывается на устройстве.','../go-json-diff/'],
@@ -486,15 +486,25 @@ function jsonDiff(form) {
   const list = panel.querySelector('#diff-rows');
   function render() {
     list.replaceChildren();
+    list.parentElement.hidden = true;
     try {
       const changes = compareJSON(form.elements.before.value,form.elements.after.value);
       for (const [path,kind,before,after] of changes.slice(0,250)) {
-        const row = document.createElement('li');
-        const heading = element('strong',kind+' · '+(path || 'Корень JSON'));
-        const text = value => value === undefined ? '—' : JSON.stringify(value);
-        row.append(heading,element('code',text(before)+' → '+text(after)));
+        const row = document.createElement('tr');
+        const key = document.createElement('th');
+        key.scope = 'row';
+        key.append(element('code',path || 'Корень JSON'),element('span',kind));
+        const makeValue = (value, side) => {
+          const cell = document.createElement('td');
+          const present = value !== undefined;
+          cell.dataset.tone = present ? side : 'empty';
+          cell.append(element(present ? 'pre' : 'span',present ? JSON.stringify(value,null,2) : 'Нет значения'));
+          return cell;
+        };
+        row.append(key,makeValue(before,'before'),makeValue(after,'after'));
         list.append(row);
       }
+      list.parentElement.hidden = !changes.length;
       status.textContent = changes.length ? `Найдено изменений: ${changes.length}.` +
         (changes.length > 250 ? ' Показаны первые 250.' : '') : 'Документы совпадают.';
     } catch (error) {
@@ -515,13 +525,16 @@ function csvRedact(form) {
   const output = panel.querySelector('#redact-output');
   const download = panel.querySelector('#redact-download');
   const columnList = panel.querySelector('#csv-columns');
+  const preview = panel.querySelector('#csv-preview');
+  const summary = panel.querySelector('#csv-preview-summary');
+  const raw = panel.querySelector('#redact-raw');
   const submit = form.querySelector('button[type=submit],button');
   let downloadUrl, table;
 
   function clearOutput() {
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
     downloadUrl = undefined;
-    download.hidden = true;
+    download.hidden = preview.hidden = raw.hidden = true;
     download.removeAttribute('href');
     output.value = '';
   }
@@ -550,10 +563,33 @@ function csvRedact(form) {
     }
   }
 
+  function showPreview({header,rows}) {
+    const columns = header.slice(0,40);
+    const visibleRows = rows.slice(0,50);
+    const headings = document.createElement('tr');
+    headings.append(...columns.map(name => {
+      const th = element('th',name);
+      th.scope = 'col';
+      return th;
+    }));
+    preview.querySelector('thead').replaceChildren(headings);
+    preview.querySelector('tbody').replaceChildren(...visibleRows.map(values => {
+      const row = document.createElement('tr');
+      row.append(...values.slice(0,columns.length).map(value=>element('td',value)));
+      return row;
+    }));
+    summary.textContent = `${rows.length} строк · ${header.length} колонок` +
+      (rows.length > visibleRows.length || header.length > columns.length
+        ? ` · показано ${visibleRows.length} строк и ${columns.length} колонок. Скачивается весь результат.` : '');
+    preview.hidden = raw.hidden = false;
+  }
+
   function render() {
     clearOutput();
     try {
-      const csv = redactCSV(table,new FormData(form).getAll('columns'));
+      const result = redactCSV(table,new FormData(form).getAll('columns'));
+      const csv = serializeCSV(result);
+      showPreview(result);
       output.value = csv;
       downloadUrl = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
       download.href = downloadUrl;

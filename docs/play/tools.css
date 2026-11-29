@@ -66,8 +66,6 @@
 #retry-rows li{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;background:#edf5fa;border-radius:10px;padding:9px 12px;margin:6px 0;font-variant-numeric:tabular-nums}
 #panel textarea{display:block;width:100%;min-width:0;margin:5px 0 12px;padding:10px;border:1px solid #7899ad;border-radius:10px;resize:vertical;background:#f8fbfd;color:inherit;font:.94rem/1.5 ui-monospace,monospace}
 .data-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
-.data-rows li{align-items:start;display:grid;grid-template-columns:minmax(0,1fr)}
-.data-rows code{white-space:pre-wrap;overflow-wrap:anywhere}
 .file-drop{display:grid;gap:6px;margin:5px 0 12px!important;padding:10px;border:1px dashed #7899ad;border-radius:10px;background:#edf5fa;overflow-wrap:anywhere}
 .file-drop.is-over,.file-drop:focus-within{border-color:#135783;background:#d9edf9}
 .file-drop span,.file-drop small{font-size:.85rem}
@@ -76,3 +74,21 @@
 .csv-columns{padding:9px 12px;border:1px solid #c0d6e4;border-radius:10px;min-width:0}
 #csv-columns{display:flex;flex-wrap:wrap;gap:8px}
 #csv-columns label{display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:7px;background:#edf5fa;overflow-wrap:anywhere;font-weight:500}
+
+.table-view{overflow:auto;overscroll-behavior-inline:contain}
+.table-view table{width:100%;border-collapse:separate;border-spacing:0;font-size:.92rem}
+.table-view :is(th,td){padding:9px 10px;border:1px solid #d6e3eb;vertical-align:top;text-align:left}
+.table-view thead th{background:#edf4f9}
+.diff-table{table-layout:fixed}
+.diff-table th:first-child{width:27%}
+.diff-table tbody th{background:#f8fafc;overflow-wrap:anywhere}
+.diff-table tbody th span{display:block;font-size:.75rem;font-weight:500}
+.diff-table td pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.diff-table td[data-tone=before]{background:#fff0ef;color:#802d2b}
+.diff-table td[data-tone=after]{background:#e5f5eb;color:#185339}
+.diff-table td[data-tone=empty]{background:#f3f5f7;color:#566978;font-size:.83em}
+.csv-preview-table :is(th,td){min-width:100px;max-width:300px;white-space:pre-wrap;overflow-wrap:anywhere}
+.csv-preview-table tbody tr:nth-child(even){background:#f5f9fc}
+#redact-download:not([hidden]){display:inline-block;margin-top:12px;font-weight:700}
+#redact-raw{margin-top:10px}
+@media(max-width:460px){.table-view :is(th,td){padding:6px}.diff-table{font-size:.8rem}}

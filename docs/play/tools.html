@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Интерактивное демо · Portfolio</title>
 <link rel="stylesheet" href="weather.css">
-<link rel="stylesheet" href="tools.css?v=data-files-1">
-<script type="module" src="tools.js?v=data-files-1"></script>
+<link rel="stylesheet" href="tools.css?v=data-preview-1">
+<script type="module" src="tools.js?v=data-preview-1"></script>
 </head>
 <body>
 <main>
@@ -33,7 +33,10 @@
  </div>
  <div class="actions"><button>Сравнить JSON</button></div>
 </form>
-<section class="result"><h2>Изменения</h2><ul id="diff-rows" class="rows data-rows"></ul></section>
+<section class="result"><h2>Изменения</h2><div class="table-view"><table class="diff-table" aria-label="Изменения JSON" hidden>
+ <thead><tr><th scope="col">Путь</th><th scope="col">До</th><th scope="col">После</th></tr></thead>
+ <tbody id="diff-rows"></tbody>
+</table></div></section>
 </template>
 
 <template id="go-csv-redact">
@@ -45,7 +48,16 @@ Grace,grace@example.org,"New York, NY"</textarea></label>
  <fieldset class="csv-columns"><legend>Какие колонки удалить</legend><div id="csv-columns"></div></fieldset>
  <div class="actions"><button>Удалить колонки</button></div>
 </form>
-<section class="result"><h2>Готовый CSV</h2><label for="redact-output">Результат</label><textarea id="redact-output" rows="6" readonly spellcheck="false"></textarea><a id="redact-download" download="clean.csv" hidden>Скачать CSV ↓</a></section>
+<section class="result"><h2>Готовый CSV</h2>
+ <div id="csv-preview" hidden>
+  <p id="csv-preview-summary"></p>
+  <div class="table-view" tabindex="0" role="region" aria-label="Предпросмотр таблицы CSV">
+   <table class="csv-preview-table"><thead></thead><tbody></tbody></table>
+  </div>
+ </div>
+ <a id="redact-download" download="clean.csv" hidden>Скачать CSV ↓</a>
+ <details id="redact-raw" hidden><summary>Посмотреть текст CSV</summary><label for="redact-output">Результат</label><textarea id="redact-output" rows="6" readonly spellcheck="false"></textarea></details>
+</section>
 </template>
 
 <template id="go-delivery-quote">
