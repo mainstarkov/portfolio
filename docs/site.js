@@ -18,10 +18,13 @@ function link(url, text) {
     node.href = url;
     return node;
 }
+function hasDemo(project) {
+    return Boolean(project.play && (project.live || project.play !== project.demo));
+}
 function render() {
     const term = query.value.trim().toLowerCase();
     const matching = projects.filter(project =>
-        (selection === "all" || project.filters.includes(selection))
+        (selection === "all" || (selection === "demo" ? hasDemo(project) : project.filters.includes(selection)))
         && [project.title, project.description, project.stack, project.name].join(" ").toLowerCase().includes(term)
     );
     cards.replaceChildren(...matching.map(project => {
@@ -49,7 +52,7 @@ fetch("projects.json").then(response => {
     return response.json();
 }).then(items => {
     projects = items;
-    const demos = projects.filter(project => project.play && (project.live || project.play !== project.demo));
+    const demos = projects.filter(hasDemo);
     if (demos.length && randomDemo) {
         randomDemo.hidden = false;
         randomDemo.onclick = () => {
