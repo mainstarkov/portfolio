@@ -21,3 +21,33 @@
 .forest-modes button{border:1px solid #52735e;border-radius:9px;padding:7px 13px;background:#182a23;color:#ecf4e8;font:inherit;cursor:pointer}
 .forest-modes button[aria-pressed="true"]{background:#b9e4b1;border-color:#b9e4b1;color:#132a1c}
 .forest-modes button:focus-visible{outline:2px solid #d1efc3;outline-offset:3px}
+
+body[data-season=winter]{--bg:#0d1728;--panel:#17263d;--line:#364c67;--ink:#eef7ff;--muted:#b9cce2;--accent:#b5ddff;--mint:#a6ecd9;background:radial-gradient(ellipse at 68% 3%,#233c60 0,transparent 44rem),#0d1728;min-height:100vh}
+body[data-season=winter] .button{color:#132844}
+body[data-season=winter] .button:hover{background:#e0f2ff}
+.hero{min-height:0;padding:clamp(38px,6vw,75px) 0}
+.season-scene{margin:24px auto 0;max-width:960px}
+.forest-banner{margin:0}
+body[data-season=winter] .forest-banner img{outline:1px solid #607fa1;box-shadow:0 20px 48px #050b1570}
+.season-controls,.season-modes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.season-controls{margin-top:13px}
+.season-controls .forest-modes{margin:0}
+.season-controls button{border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--panel);color:var(--ink)}
+.season-controls button[aria-pressed=true]{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+.season-controls button:disabled{cursor:default;opacity:.66}
+#snowfall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#snowfall span{position:absolute;left:var(--left);top:-10px;width:var(--size);height:var(--size);border-radius:50%;background:#d7ebff;opacity:.56;animation:snow-fall var(--fall) var(--delay) linear infinite}
+@keyframes snow-fall{to{transform:translate(var(--drift),calc(100vh + 20px));opacity:.25}}
+.shell{position:relative;z-index:1}
+.featured{padding-top:48px}
+.featured-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.feature{position:relative;display:grid;align-content:start;gap:7px;min-width:0;min-height:142px;padding:18px 42px 18px 18px;border:1px solid var(--line);border-radius:15px;background:var(--panel);text-decoration:none}
+.feature:hover{color:var(--ink);border-color:var(--accent)}
+.feature-kind{color:var(--accent);font:.72rem ui-monospace,monospace}
+.feature strong{font-size:1.13rem}
+.feature strong+span{font-size:.91rem;line-height:1.45;color:var(--muted)}
+.feature-arrow{position:absolute;top:16px;right:17px;color:var(--accent)}
+body[data-season=winter] .feature-map{background:linear-gradient(140deg,#263756,#182a41)}
+body[data-season=winter] .feature-data{background:linear-gradient(140deg,#1d3948,#182a41)}
+body[data-season=winter] .feature-snow{background:linear-gradient(140deg,#244263,#182a41)}
+@media(max-width:680px){.featured-grid{grid-template-columns:1fr}.feature{min-height:0}.season-scene{margin-top:15px}}

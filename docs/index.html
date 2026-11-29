@@ -6,15 +6,16 @@
 <meta name="description" content="Портфолио mainstarkov. Бэкенд на Go, Telegram-боты, инструменты и веб-демо.">
 <title>mainstarkov — портфолио разработчика | Go, API, Telegram</title>
 <link rel="icon" href="hedgehog.jpg">
-<link rel="stylesheet" href="site.css?v=forest-2">
-<script src="forest.js" defer></script>
-<script src="site.js?v=interactive-1" defer></script>
+<link rel="stylesheet" href="site.css?v=winter-1">
+<script src="forest.js?v=winter-1" defer></script>
+<script src="site.js?v=winter-1" defer></script>
 </head>
-<body>
+<body data-season="winter">
+<div id="snowfall" aria-hidden="true" hidden></div>
 <a href="#main" class="skip">К содержимому</a>
 <header class="masthead shell">
 <a class="brand" href="./"><img src="hedgehog.jpg" alt="" width="40" height="40"><span>mainstarkov<small>Портфолио</small></span></a>
-<nav aria-label="Разделы"><a href="#projects">Проекты</a><a href="repomap/">RepoMap</a><a href="#lab">API-демо</a><a data-install-guide href="start.html">Скачать и запустить</a></nav>
+<nav aria-label="Разделы"><a href="#try">Демо</a><a href="#projects">Проекты</a><a href="repomap/">RepoMap</a><a href="#lab">API-демо</a><a data-install-guide href="start.html">Скачать и запустить</a></nav>
 <a class="source" href="https://github.com/mainstarkov/portfolio">GitHub ↗</a>
 </header>
 <main id="main" class="shell">
@@ -30,15 +31,32 @@
 <div class="term-body"><p class="muted">$ POST /jobs</p><p>{ "text": "hello" }</p><p class="return">↳ 202 Accepted</p><p>{ "id": 1, "status": "queued" }</p><hr><p class="muted">$ GET /jobs/1</p><p class="return">↳ 200 OK</p><p>{ "id": 1, "status": "done" }</p></div>
 </aside>
 </section>
-<picture class="forest-banner">
- <source media="(prefers-reduced-motion: reduce)" srcset="hedgehog-forest-cycle.png">
- <img src="hedgehog-forest-cycle.gif" alt="Рыжий пиксельный ёжик гуляет по лесу утром и ночью и собирает грибы в корзинку" width="960" height="300">
-</picture>
-<div class="forest-modes" role="group" aria-label="Время суток в лесу" hidden>
- <button type="button" data-forest-mode="cycle" aria-pressed="true">Авто</button>
- <button type="button" data-forest-mode="morning" aria-pressed="false">Утро</button>
- <button type="button" data-forest-mode="night" aria-pressed="false">Ночь</button>
-</div>
+<section class="season-scene" aria-label="Ёжик в лесу">
+ <picture class="forest-banner">
+  <source media="(prefers-reduced-motion: reduce)" srcset="hedgehog-winter.png">
+  <img src="hedgehog-winter.png" alt="Пиксельный ёжик в красном шарфе среди снежных елей" width="960" height="300">
+ </picture>
+ <div class="season-controls" hidden>
+  <div class="season-modes" role="group" aria-label="Оформление">
+   <button type="button" data-season="winter" aria-pressed="true">Зима</button>
+   <button type="button" data-season="forest" aria-pressed="false">Зелёный лес</button>
+  </div>
+  <button id="snow-toggle" type="button" aria-pressed="true">Снег</button>
+  <div class="forest-modes" role="group" aria-label="Время суток в лесу" hidden>
+   <button type="button" data-forest-mode="cycle" aria-pressed="true">Авто</button>
+   <button type="button" data-forest-mode="morning" aria-pressed="false">Утро</button>
+   <button type="button" data-forest-mode="night" aria-pressed="false">Ночь</button>
+  </div>
+ </div>
+</section>
+<section id="try" class="section featured" aria-labelledby="try-heading">
+ <div class="section-top"><h2 id="try-heading">Попробовать в браузере</h2><button id="random-demo" class="quiet" type="button" hidden>Случайное демо ↗</button></div>
+ <div class="featured-grid">
+  <a class="feature feature-map" href="repomap/?demo=spy"><span class="feature-kind">Карта кода</span><strong>RepoMap</strong><span>Раскрой ветки Spy Bot и проследи, куда ведёт каждая кнопка.</span><span class="feature-arrow" aria-hidden="true">↗</span></a>
+  <a class="feature feature-data" href="play/?project=go-json-diff"><span class="feature-kind">Go · данные</span><strong>Сравнение JSON</strong><span>Загрузи два файла и посмотри изменения рядом.</span><span class="feature-arrow" aria-hidden="true">↗</span></a>
+  <a class="feature feature-snow" href="play/?project=weathernow"><span class="feature-kind">Python · погода</span><strong>WeatherNow</strong><span>Узнай погоду сейчас и прогноз на пять дней для своего города.</span><span class="feature-arrow" aria-hidden="true">↗</span></a>
+ </div>
+</section>
 <section id="projects" class="section">
 <div class="section-top"><div><p class="overline">КАТАЛОГ</p><h2>Проекты</h2></div><p id="count" class="muted" aria-live="polite"></p></div>
 <div class="toolbar">

@@ -3,6 +3,7 @@ const filters = document.querySelector("#filters");
 const query = document.querySelector("#query");
 const count = document.querySelector("#count");
 const empty = document.querySelector("#empty");
+const randomDemo = document.querySelector("#random-demo");
 let selection = "all";
 let projects = [];
 
@@ -48,6 +49,14 @@ fetch("projects.json").then(response => {
     return response.json();
 }).then(items => {
     projects = items;
+    const demos = projects.filter(project => project.play && (project.live || project.play !== project.demo));
+    if (demos.length && randomDemo) {
+        randomDemo.hidden = false;
+        randomDemo.onclick = () => {
+            const project = demos[Math.floor(Math.random()*demos.length)];
+            location.assign(project.play);
+        };
+    }
     render();
 }).catch(() => {
     cards.append(link("https://github.com/mainstarkov/portfolio", "Открыть каталог на GitHub ↗"));
