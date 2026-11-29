@@ -7,40 +7,54 @@ function createRepoGraph() {
  section.hidden = true;
  section.innerHTML = `<header class="diagram-head">
   <div><h2>Схема проекта</h2><p id="diagram-summary"></p></div>
-  <div class="diagram-tools">
    <div class="diagram-modes" aria-label="Режим схемы">
    <button type="button" data-diagram="overview" aria-pressed="true">Связи</button>
    <button type="button" data-diagram="conditions" aria-pressed="false">Условия</button></div>
-   <label class="diagram-layout">Вид дерева <select id="diagram-layout" aria-label="Вид дерева">
-    <option value="outline">Список</option><option value="horizontal">Слева направо</option><option value="compact">Компактное</option>
-   </select></label>
+ </header>
+  <div class="diagram-find" role="search" aria-label="Поиск по схеме">
+   <form id="diagram-find-form">
+    <label for="diagram-find">Поиск по схеме</label>
+    <div><input id="diagram-find" type="search" placeholder="/start, кнопка или функция" autocomplete="off"><button type="submit">Перейти</button></div>
+   </form>
+   <p id="diagram-find-status" role="status"></p>
+   <ul id="diagram-find-results" aria-label="Найденные узлы" hidden></ul>
+  </div>
+  <div class="diagram-primary">
+   <div class="diagram-control" role="group" aria-label="Масштаб схемы">
+    <span class="diagram-control-label">Масштаб</span>
+    <div class="diagram-control-row">
    <div class="diagram-scale" aria-label="Управление масштабом">
     <button type="button" id="diagram-minus" aria-label="Уменьшить масштаб">−</button>
     <label class="diagram-zoom"><span class="diagram-sr">Масштаб</span><select id="diagram-zoom" aria-label="Масштаб"><option value=".1">10%</option><option value=".25">25%</option><option value=".5">50%</option><option value=".65">65%</option><option value=".8">80%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
     <button type="button" id="diagram-plus" aria-label="Увеличить масштаб">+</button>
    </div>
    <button type="button" id="diagram-fit">Вписать</button>
-   <button type="button" id="diagram-full">На весь экран</button>
-  </div></header>
-  <div class="diagram-navigation">
-   <label id="diagram-jump-label" hidden>Перейти к разделу <select id="diagram-jump"><option value="">Выбрать раздел</option></select></label>
-   <label id="diagram-handler-label" hidden>Функция <select id="diagram-handler"></select></label>
+    </div>
+   </div>
+   <div class="diagram-control diagram-branch-control">
+    <span class="diagram-control-label">Ветки</span>
    <div class="diagram-disclosure-tools" hidden>
     <button type="button" id="diagram-all" aria-pressed="false">Все ветки</button>
     <button type="button" id="diagram-collapse" disabled>Свернуть ветки</button>
    </div>
+   </div>
+  </div>
+  <div class="diagram-navigation">
+   <label id="diagram-handler-label" hidden>Функция <select id="diagram-handler"></select></label>
    <button type="button" id="diagram-check-all" hidden disabled>Проверить все</button>
    <button type="button" id="diagram-check-stop" hidden>Остановить</button>
    <span id="diagram-check-status" role="status"></span>
-   <button type="button" id="diagram-top">↑ К началу схемы</button>
-  </div>
-  <div class="diagram-find" role="search" aria-label="Поиск по схеме">
-   <form id="diagram-find-form">
-    <label for="diagram-find">Поиск по схеме</label>
-    <div><input id="diagram-find" type="search" placeholder="Например, /start или Моя комната" autocomplete="off"><button type="submit">Перейти</button></div>
-   </form>
-   <p id="diagram-find-status" role="status"></p>
-   <ul id="diagram-find-results" aria-label="Найденные узлы" hidden></ul>
+   <details class="diagram-extra">
+    <summary>Вид и навигация</summary>
+    <div class="diagram-extra-controls">
+   <label class="diagram-layout">Вид дерева <select id="diagram-layout" aria-label="Вид дерева">
+    <option value="outline">Список</option><option value="horizontal">Слева направо</option><option value="compact">Компактное</option>
+   </select></label>
+   <label id="diagram-jump-label" hidden>Перейти к разделу <select id="diagram-jump"><option value="">Выбрать раздел</option></select></label>
+     <button type="button" id="diagram-top">К началу схемы</button>
+     <button type="button" id="diagram-full">На весь экран</button>
+    </div>
+   </details>
   </div>
   <div class="diagram-workspace">
    <div class="diagram-scroll" tabindex="0" aria-label="Прокручиваемая схема">
@@ -625,7 +639,7 @@ function createRepoGraph() {
   jumpLabel.hidden = groups.length === 0;
   const hasButtons = !conditions && Boolean(tree.querySelector(branchToggle));
   allBranches.hidden = !hasButtons;
-  disclosureTools.hidden = !hasButtons && !tree.querySelector(".diagram-toggle");
+  disclosureTools.closest(".diagram-control").hidden = disclosureTools.hidden = !hasButtons && !tree.querySelector(".diagram-toggle");
   allBranches.setAttribute("aria-pressed", "false");
   updateDisclosures();
   content.classList.remove("diagram-wide-tree");
