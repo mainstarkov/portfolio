@@ -528,7 +528,6 @@ function csvRedact(form) {
   const preview = panel.querySelector('#csv-preview');
   const summary = panel.querySelector('#csv-preview-summary');
   const raw = panel.querySelector('#redact-raw');
-  const submit = form.querySelector('button[type=submit],button');
   let downloadUrl, table;
 
   function clearOutput() {
@@ -540,9 +539,7 @@ function csvRedact(form) {
   }
 
   function showColumns(selected = []) {
-    clearOutput();
     columnList.replaceChildren();
-    submit.disabled = true;
     table = undefined;
     try {
       table = readCSV(form.elements.csv.value);
@@ -556,9 +553,9 @@ function csvRedact(form) {
         label.append(checkbox,element('span',name));
         columnList.append(label);
       }
-      submit.disabled = false;
-      status.textContent = 'Отметьте колонки, которые хотите убрать.';
+      render();
     } catch (error) {
+      clearOutput();
       status.textContent = error.message;
     }
   }
@@ -587,14 +584,15 @@ function csvRedact(form) {
   function render() {
     clearOutput();
     try {
-      const result = redactCSV(table,new FormData(form).getAll('columns'));
+      const columns = new FormData(form).getAll('columns');
+      const result = columns.length ? redactCSV(table,columns) : table;
       const csv = serializeCSV(result);
       showPreview(result);
       output.value = csv;
       downloadUrl = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
       download.href = downloadUrl;
       download.hidden = false;
-      status.textContent = 'CSV готов к скачиванию.';
+      status.textContent = columns.length ? 'CSV готов к скачиванию.' : 'Отметьте колонки, которые хотите убрать.';
     } catch (error) {
       status.textContent = error.message;
     }
@@ -605,13 +603,8 @@ function csvRedact(form) {
     showColumns();
   });
   form.elements.csv.addEventListener('input',()=>showColumns(new FormData(form).getAll('columns')));
-  columnList.addEventListener('change', () => {
-    clearOutput();
-    status.textContent = 'Нажмите «Удалить колонки», чтобы обновить результат.';
-  });
-  form.onsubmit = event => { event.preventDefault(); render(); };
+  columnList.addEventListener('change',render);
   showColumns(['email']);
-  render();
 }
 
 const screens = {
