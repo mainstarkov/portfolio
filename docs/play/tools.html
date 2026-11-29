@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Интерактивное демо · Portfolio</title>
 <link rel="stylesheet" href="weather.css">
-<link rel="stylesheet" href="tools.css?v=work-tools-1">
-<script type="module" src="tools.js?v=work-tools-1"></script>
+<link rel="stylesheet" href="tools.css?v=reconcile-csv-1">
+<script type="module" src="tools.js?v=reconcile-csv-1"></script>
 </head>
 <body>
 <main>
@@ -19,13 +19,26 @@
 
 <template id="go-list-reconcile">
 <form>
+ <p>Загрузите CSV в UTF-8 до 64 КиБ или вставьте ID списком.</p>
  <div class="fields data-fields">
-  <label>Было<textarea name="before" rows="6" maxlength="64000">INV-102
+  <section class="reconcile-side" data-side="before" aria-labelledby="reconcile-before">
+   <h2 id="reconcile-before">Было</h2>
+   <label class="file-drop"><span>Перетащите исходный CSV или выберите файл</span><input type="file" accept=".csv,text/csv" aria-label="Исходный CSV"><small role="status"></small></label>
+   <label data-column hidden>Колонка ID в исходном CSV <select></select></label>
+   <button data-clear type="button" hidden>Убрать исходный CSV</button>
+   <label data-list>Было<textarea name="before" rows="5" maxlength="64000">INV-102
 INV-103
 INV-104</textarea></label>
-  <label>Стало<textarea name="after" rows="6" maxlength="64000">INV-103
+  </section>
+  <section class="reconcile-side" data-side="after" aria-labelledby="reconcile-after">
+   <h2 id="reconcile-after">Стало</h2>
+   <label class="file-drop"><span>Перетащите новый CSV или выберите файл</span><input type="file" accept=".csv,text/csv" aria-label="Новый CSV"><small role="status"></small></label>
+   <label data-column hidden>Колонка ID в новом CSV <select></select></label>
+   <button data-clear type="button" hidden>Убрать новый CSV</button>
+   <label data-list>Стало<textarea name="after" rows="5" maxlength="64000">INV-103
 INV-104
 INV-105</textarea></label>
+  </section>
  </div><button>Сверить списки</button>
 </form>
 <section class="result"><h2>Результат сверки</h2><div id="reconcile-results" class="fields data-fields"></div></section>

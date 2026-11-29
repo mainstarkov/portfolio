@@ -95,3 +95,7 @@
 
 .data-rows li{display:grid;grid-template-columns:minmax(0,1fr)}
 .data-rows code{overflow-wrap:anywhere}
+.reconcile-side{min-width:0;padding:12px;border:1px solid #c0d6e4;border-radius:12px}
+.reconcile-side :is(select,[data-clear]){font:inherit;border:1px solid #7899ad;border-radius:8px;padding:8px;background:white;color:inherit}
+.reconcile-side select{display:block;margin:6px 0 10px;width:100%}
+#reconcile-results a{display:inline-block;margin-bottom:8px}

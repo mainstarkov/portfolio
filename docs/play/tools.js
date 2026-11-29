@@ -615,21 +615,68 @@ function lineValues(text) {
 
 function listReconcile(form) {
   const output = panel.querySelector('#reconcile-results');
+  const downloads = [];
+  const sides = ['before','after'].map(side => {
+    const section = form.querySelector(`[data-side="${side}"]`);
+    const picker = section.querySelector('select');
+    const clear = section.querySelector('[data-clear]');
+    const column = section.querySelector('[data-column]');
+    const list = section.querySelector('[data-list]');
+    let table;
+    connectFileInput(section.querySelector('input[type=file]'), text => {
+      table = readCSV(text);
+      picker.replaceChildren(...table.header.map((name,index)=>new Option(name,String(index))));
+      const defaultColumn = table.header.findIndex(name=>/^(id|ид)$/i.test(name.trim()));
+      picker.selectedIndex = Math.max(0,defaultColumn);
+      list.hidden = true;
+      column.hidden = clear.hidden = false;
+      render();
+    });
+    picker.onchange = () => render();
+    clear.onclick = () => {
+      table = undefined;
+      section.querySelector('.file-drop small').textContent = '';
+      column.hidden = clear.hidden = true;
+      list.hidden = false;
+      render();
+    };
+    return () => {
+      const header = table?.header ?? ['id'];
+      const source = table?.rows ?? lineValues(form.elements[side].value).map(id=>[id]);
+      const index = table ? Number(picker.value) : 0;
+      const rows = new Map();
+      for (const row of source) {
+        const id = row[index].trim();
+        if (id && !rows.has(id)) rows.set(id,row);
+      }
+      return {header,rows};
+    };
+  });
+
   function render() {
-    const before = new Set(lineValues(form.elements.before.value));
-    const after = new Set(lineValues(form.elements.after.value));
-    const columns = [
-      ['Пропали',[...before].filter(value=>!after.has(value))],
-      ['Добавились',[...after].filter(value=>!before.has(value))],
-      ['Остались',[...before].filter(value=>after.has(value))]
+    downloads.splice(0).forEach(url=>URL.revokeObjectURL(url));
+    const [before,after] = sides.map(read=>read());
+    const groups = [
+      ['Пропали',[...before.rows.keys()].filter(id=>!after.rows.has(id)),before,'missing.csv'],
+      ['Добавились',[...after.rows.keys()].filter(id=>!before.rows.has(id)),after,'added.csv'],
+      ['Остались',[...before.rows.keys()].filter(id=>after.rows.has(id))]
     ];
-    output.replaceChildren(...columns.map(([name,values]) => {
+    output.replaceChildren(...groups.map(([name,ids,source,filename]) => {
       const section = document.createElement('section');
       const list = document.createElement('ul');
       list.className = 'rows';
-      list.append(...values.slice(0,100).map(value=>element('li',value)));
-      section.append(element('h3',name+' · '+values.length),list);
-      if (values.length>100) section.append(element('p','Показаны первые 100 записей.'));
+      list.append(...ids.slice(0,100).map(value=>element('li',value)));
+      section.append(element('h3',name+' · '+ids.length));
+      if (source) {
+        const csv = serializeCSV({header:source.header,rows:ids.map(id=>source.rows.get(id))});
+        const download = element('a',filename === 'missing.csv' ? 'Скачать пропавшие ↓' : 'Скачать новые ↓');
+        download.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+        downloads.push(download.href);
+        download.download = filename;
+        section.append(download);
+      }
+      section.append(list);
+      if (ids.length>100) section.append(element('p','Показаны первые 100 ID. В CSV сохраняется весь результат.'));
       return section;
     }));
   }

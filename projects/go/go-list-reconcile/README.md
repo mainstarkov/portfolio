@@ -4,6 +4,8 @@
 
 [Демо в браузере](https://mainstarkov.github.io/portfolio/play/?project=go-list-reconcile) · [Команды одним блоком](https://mainstarkov.github.io/portfolio/start.html?project=go-list-reconcile)
 
+В браузере можно загрузить два CSV с разделителем-запятой в UTF-8 размером до 64 КиБ каждый, выбрать колонку ID для каждого файла и скачать полные строки пропавших и новых записей. При повторе ID берётся первая строка.
+
 ## macOS и Linux
 
 Нужны Git и Go 1.22+. В терминале:
