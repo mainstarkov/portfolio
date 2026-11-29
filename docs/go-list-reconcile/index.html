@@ -15,6 +15,7 @@ html{scroll-behavior:smooth}.os-links{display:flex;gap:8px;flex-wrap:wrap;margin
 <h1>Сверка списков</h1><p class="lead">Сравнивает две выгрузки идентификаторов и показывает пропавшие, добавленные и совпавшие записи.</p><p>Вставьте по одному значению на строку. Пробелы по краям и пустые строки игнорируются. Повторы сводятся к одной записи, регистр учитывается.</p>
 <p>Нужны Git и <a href="https://go.dev/doc/install">Go 1.22+</a>. Адрес API — <code>http://127.0.0.1:8095</code>.</p>
 <p>В браузере можно загрузить два CSV с разделителем-запятой в UTF-8 размером до 64 КиБ каждый, выбрать колонку ID для каждого файла и скачать полные строки пропавших и новых записей. При повторе ID берётся первая строка.</p>
+<p>Для совпавших ID демо сравнивает поля с одинаковыми заголовками и показывает значения до и после. В отдельном CSV идут обе версии каждой изменённой строки и список изменившихся полей.</p>
 <nav class="os-links"><a href="#macos">macOS</a><a href="#windows">Windows</a><a href="#linux">Linux</a></nav>
 <section class="box" id="macos"><h2>macOS</h2><h3>Скачать и запустить</h3><div class="snippet"><div class="snippet-head"></div><pre><code>git clone https://github.com/mainstarkov/portfolio.git
 cd portfolio/projects/go/go-list-reconcile

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Интерактивное демо · Portfolio</title>
 <link rel="stylesheet" href="weather.css">
-<link rel="stylesheet" href="tools.css?v=reconcile-csv-1">
-<script type="module" src="tools.js?v=reconcile-csv-1"></script>
+<link rel="stylesheet" href="tools.css?v=reconcile-csv-2">
+<script type="module" src="tools.js?v=reconcile-csv-2"></script>
 </head>
 <body>
 <main>
@@ -41,7 +41,16 @@ INV-105</textarea></label>
   </section>
  </div><button>Сверить списки</button>
 </form>
-<section class="result"><h2>Результат сверки</h2><div id="reconcile-results" class="fields data-fields"></div></section>
+<section class="result"><h2>Результат сверки</h2><div id="reconcile-results" class="fields data-fields"></div>
+ <section id="reconcile-changes" hidden aria-labelledby="reconcile-changes-heading">
+  <h3 id="reconcile-changes-heading"></h3><p id="reconcile-changes-note"></p>
+  <a id="reconcile-changes-download" download="changed.csv" hidden>Скачать изменённые ↓</a>
+  <div class="table-view"><table class="diff-table" aria-label="Изменённые поля" hidden>
+   <thead><tr><th scope="col">ID и поле</th><th scope="col">До</th><th scope="col">После</th></tr></thead>
+   <tbody></tbody>
+  </table></div>
+ </section>
+</section>
 </template>
 
 <template id="go-link-cleaner">

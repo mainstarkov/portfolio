@@ -616,6 +616,15 @@ function lineValues(text) {
 function listReconcile(form) {
   const output = panel.querySelector('#reconcile-results');
   const downloads = [];
+  const changes = panel.querySelector('#reconcile-changes');
+  const changesTable = changes.querySelector('table');
+  const changesDownload = changes.querySelector('a');
+
+  function downloadCSV(anchor, data) {
+    const csv = serializeCSV(data);
+    anchor.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    downloads.push(anchor.href);
+  }
   const sides = ['before','after'].map(side => {
     const section = form.querySelector(`[data-side="${side}"]`);
     const picker = section.querySelector('select');
@@ -649,17 +658,78 @@ function listReconcile(form) {
         const id = row[index].trim();
         if (id && !rows.has(id)) rows.set(id,row);
       }
-      return {header,rows};
+      return {header,rows,index,fromCSV:Boolean(table)};
     };
   });
+
+  function showChanges(before, after, matched) {
+    const compared = before.fromCSV && after.fromCSV;
+    changes.hidden = !compared;
+    changesTable.hidden = changesDownload.hidden = true;
+    changesDownload.removeAttribute('href');
+    const body = changesTable.tBodies[0];
+    body.replaceChildren();
+    if (!compared) return new Set();
+
+    const afterColumns = new Map(after.header.map((name,index)=>[name,index]));
+    const columns = before.header.flatMap((name,index) => {
+      const peer = afterColumns.get(name);
+      return index !== before.index && peer !== undefined && peer !== after.index
+        ? [{name,index,peer}] : [];
+    });
+    const changed = new Set();
+    const exportRows = [];
+    const visible = [];
+    let fieldCount = 0;
+    for (const id of matched) {
+      const oldRow = before.rows.get(id);
+      const newRow = after.rows.get(id);
+      const fields = columns.filter(({index,peer})=>oldRow[index] !== newRow[peer]);
+      if (!fields.length) continue;
+      changed.add(id);
+      exportRows.push([id,JSON.stringify(fields.map(field=>field.name)),...oldRow,...newRow]);
+      fieldCount += fields.length;
+      for (const {name,index,peer} of fields) {
+        if (visible.length === 250) break;
+        const row = document.createElement('tr');
+        const key = element('th',id);
+        key.scope = 'row';
+        key.append(element('span',name));
+        const cell = (value, tone) => {
+          const td = document.createElement('td');
+          td.dataset.tone = tone;
+          td.append(element('pre',value === '' ? 'Пустое значение' : value));
+          return td;
+        };
+        row.append(key,cell(oldRow[index],'before'),cell(newRow[peer],'after'));
+        visible.push(row);
+      }
+    }
+    changes.querySelector('h3').textContent = 'Изменились · '+changed.size;
+    changes.querySelector('p').textContent = !columns.length
+      ? 'Нет общих колонок для сравнения полей.'
+      : 'Сравниваются колонки с одинаковыми заголовками. Колонки ID пропускаются.' +
+        (fieldCount > visible.length ? ' Показаны первые 250 изменений полей. В CSV сохраняются все изменённые строки.' : '');
+    if (changed.size) {
+      body.replaceChildren(...visible);
+      changesTable.hidden = changesDownload.hidden = false;
+      downloadCSV(changesDownload,{
+        header:['id','changed_fields',...before.header.map(name=>'before:'+name),...after.header.map(name=>'after:'+name)],
+        rows:exportRows
+      });
+    }
+    return changed;
+  }
 
   function render() {
     downloads.splice(0).forEach(url=>URL.revokeObjectURL(url));
     const [before,after] = sides.map(read=>read());
+    const matched = [...before.rows.keys()].filter(id=>after.rows.has(id));
+    const changed = showChanges(before,after,matched);
     const groups = [
       ['Пропали',[...before.rows.keys()].filter(id=>!after.rows.has(id)),before,'missing.csv'],
       ['Добавились',[...after.rows.keys()].filter(id=>!before.rows.has(id)),after,'added.csv'],
-      ['Остались',[...before.rows.keys()].filter(id=>after.rows.has(id))]
+      [before.fromCSV && after.fromCSV ? 'Без изменений' : 'Остались',matched.filter(id=>!changed.has(id))]
     ];
     output.replaceChildren(...groups.map(([name,ids,source,filename]) => {
       const section = document.createElement('section');
@@ -668,10 +738,8 @@ function listReconcile(form) {
       list.append(...ids.slice(0,100).map(value=>element('li',value)));
       section.append(element('h3',name+' · '+ids.length));
       if (source) {
-        const csv = serializeCSV({header:source.header,rows:ids.map(id=>source.rows.get(id))});
         const download = element('a',filename === 'missing.csv' ? 'Скачать пропавшие ↓' : 'Скачать новые ↓');
-        download.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-        downloads.push(download.href);
+        downloadCSV(download,{header:source.header,rows:ids.map(id=>source.rows.get(id))});
         download.download = filename;
         section.append(download);
       }

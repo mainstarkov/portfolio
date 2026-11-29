@@ -99,3 +99,6 @@
 .reconcile-side :is(select,[data-clear]){font:inherit;border:1px solid #7899ad;border-radius:8px;padding:8px;background:white;color:inherit}
 .reconcile-side select{display:block;margin:6px 0 10px;width:100%}
 #reconcile-results a{display:inline-block;margin-bottom:8px}
+#reconcile-changes{margin-top:18px;border-top:1px solid #c0d6e4;padding-top:12px}
+#reconcile-changes h3{margin:0}
+#reconcile-changes a:not([hidden]){display:inline-block;margin-bottom:12px;font-weight:700}
